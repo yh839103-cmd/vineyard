@@ -1,0 +1,42 @@
+// 電腦道友：不佔資料庫。每個人的成長、聊天都由「編號＋時間」算出來，所以大家看到的都一樣
+// 真人的安排（方向、資助、宗門）存在真人自己的公開資料 bo 裡，算的時候一起讀進來
+(function(g){
+const C=g.C||(typeof require!=='undefined'?require('./core.js'):null);
+const H=36e5,DAY=864e5;let T0=1798809300000,N=0,RATE=1;
+const rng=s=>{let a=0;s=String(s);for(let i=0;i<s.length;i++)a=Math.imul(a^s.charCodeAt(i),2654435761)+i|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const NAMES='雲中歌,阿凱不累,青衫客,小籠包,墨染,夜貓子,風小七,老王賣藤,月下獨酌,檸檬塔,九歌,無名小卒,糯米糰,劍來,喵仙人,半糖去冰,莫問歸期,阿寶,霜降,鹹魚翻身,蘇打綠茶,凌霄,珍奶少女,山海,阿德,白露,閒雲野鶴,吃貨一枚,長安,豆花,拂曉,大頭菜,南風,小確幸,滄海一粟,皮蛋,扶搖,熬夜冠軍,知秋,阿肥,聽雨,飯糰,北冥,搖搖晃晃,清歡,麻糬,歸塵,一劍封喉,芋圓,落雪,隔壁老李,星河,泡麵加蛋,問天,小滿足,竹影,佛系修仙,燈火,胖虎子,驚鴻,上班摸魚,如夢,地瓜球,太虛,阿明仔,素心,雞排妹夫,孤舟,軟糖,破曉,不想上班,流螢,黑糖,逍遙遊,小辣椒,晚風,發財樹,蒼梧,布丁狗弟,御風,早睡早起,浮生,阿水師,琉璃,燒仙草,七夜,包子鋪,洛川,哈密瓜,斬月,慢慢來,雲煙,蛋餅,忘川,肉圓,初見,鐵板麵,長歌行,餅乾屑,天涯'.split(',');
+// 個性：名稱、勤奮度、健談度、成長偏好（等級、裝備、靈寵坐騎、靈根、法寶）
+const TYPE=[['勤奮',1.35,.7,[3,2,1,1,1]],['佛系',.72,.6,[1,1,2,2,1]],['好戰',1.15,1,[2,3,1,1,2]],['精打細算',1,.7,[1,2,1,3,1]],['話很多',.9,1.9,[2,1,2,1,1]],['愛養寵',.95,1,[1,1,4,1,1]],['神秘',1.2,.35,[1,2,1,1,3]]];
+const DIR={free:['隨他自己',null],lv:['衝等級',[5,1,1,1,1]],gear:['拚裝備',[1,5,1,1,1]],pet:['養靈寵坐騎',[1,1,5,1,1]],root:['點靈根',[1,1,1,5,1]],art:['練法寶',[1,1,1,1,5]]};
+const base=[];for(let i=0;i<100;i++){const r=rng('vine-bot-'+i),ty=Math.floor(r()*TYPE.length),top=i%4===0;
+  base.push({i,id:'bot'+i,name:NAMES[i],look:Math.floor(r()*4),ty,top,
+    lv:top?208+r()*24:140+r()*62,join:Math.pow(r(),1.7)*60*H,tau:(top?2.9:3.5)+r()*1.8,on:r()*24,len:5+r()*9,sc:r(),seed:r(),arK:C.AK.filter(k=>k!=='tpag')[Math.floor(r()*4)]})}
+// 真人的安排：同一位道友只聽最早找他的人
+let ord={};
+function setOrders(list){const o={};list.forEach(p=>{for(const k in p.bo||{}){const b=p.bo[k];if(!base[k])continue;if(!o[k]||b.t<o[k].t||(b.t===o[k].t&&p.id<o[k].by))o[k]={...b,by:p.id,byName:p.name,g:b.g&&p.g&&p.g[0]!=='main'?p.g:null}}});const s=JSON.stringify(o);if(s!==setOrders.s){setOrders.s=s;ord=o;cache={}}}
+const joined=(b,t)=>t>=T0+b.join;
+// 某個時間點的養成進度：前面快、後面慢，之後仍會穩定小幅成長
+function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,t-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o){dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(6,Math.sqrt((o.f||0)/3000));dd+=fed*.35}
+  const p=.05*(1-Math.exp(-dd*16))+.95*(1-Math.exp(-dd/b.tau))+dd*.004,w=q[3],s=w.reduce((a,x)=>a+x,0),dir=o&&DIR[o.d]&&DIR[o.d][1],mix=dir?Math.min(.75,Math.max(0,t-o.t)/DAY*.25+.12):0,ws=dir?dir.reduce((a,x)=>a+x,0):1;
+  const v=w.map((x,i)=>.55+.45*((x/s)*5*(1-mix)+(dir?dir[i]/ws*5*mix:0)));return{p,v,lv:Math.max(1,Math.round(1+(b.lv-1)*Math.min(1.25,p)*(.9+.1*v[0])))}}
+let cache={};
+function one(b,t){const slot=Math.floor((t+b.seed*6e5)/6e5),c=cache[b.i];if(c&&c.slot===slot)return c.v;const tt=slot*6e5-b.seed*6e5,{p,v,lv}=grow(b,tt),S=C.fresh(b.name,b.look),r0=rng('g'+b.i);
+  S.lv=lv;S.trial=Math.floor((lv-1)/10);S.vine=Math.max(1,Math.min(40,Math.round(1+lv*.16*v[1])));
+  // 裝備一件一件換，不會同時全部變強
+  const gear={};for(let i=0;i<12;i++){const per=(2+r0()*5)*H,ph=r0()*per,e=Math.floor((tt+ph)/per),at=Math.max(T0+b.join,e*per-ph),L=grow(b,at),r=rng('i'+b.i+'_'+i+'_'+e),qm=L.lv*.058*(.75+.25*L.v[1]),q=Math.max(0,Math.min(C.Q.length-2,Math.floor(qm+r()*1.3-.5)));if(L.lv<2+i*.5&&e*per-ph<T0+b.join)continue;const it=C.gearOf(Math.max(1,L.lv-Math.floor(r()*4)),q,r);it.s=i;S.gear[i]=it;gear[i]=[q,it.l]}
+  S.pets={lamb:Math.max(1,Math.round(lv*.45*v[2]))};const pk=Object.keys(C.PETS).filter(k=>C.PETS[k][1]<lv*.5);S.pet=pk.length?pk[Math.floor(b.seed*pk.length)]:'lamb';S.pets[S.pet]=Math.max(1,Math.round(lv*.45*v[2]));S.ride=Math.round(lv*.5*v[2]);S.rg=[0,0,0,0].map(()=>Math.round(S.ride*.6));S.fruits=S.fruits.map(()=>Math.min(10,Math.floor(lv/16*v[3])));
+  const hs=Object.keys(C.HEROES),hn=Math.min(hs.length,Math.floor(lv/14));S.heroes={};for(let k=0;k<hn;k++)S.heroes[hs[(k*3+b.i)%hs.length]]=1+Math.floor(lv/45);S.team=Object.keys(S.heroes).slice(0,3);
+  let at=null;if(lv>24){const s=Math.min(5,Math.floor(lv/38*v[4]*.7)),l=Math.max(1,Math.min(20+s*16,Math.round(lv*.35*v[4])));S.ar={[b.arK]:{l,s}};S.am=b.arK;at=[b.arK,l,s]}
+  const st=C.total(S),o=ord[b.i],off=new Date(tt+288e5),h=off.getUTCHours()+off.getUTCMinutes()/60;
+  const z={bot:1,i:b.i,id:b.id,name:b.name,look:b.look,lv,pow:C.power(st),st,sk:C.skills(S),gear,at,stage:Math.max(1,Math.round(lv*.9)),tower:Math.max(1,Math.round(lv*.7)),rb:lv>30?Math.round(3+b.sc*9+lv*.03):0,score:Math.round(1000+(b.sc-.42)*lv*3.2),on:(h-b.on+24)%24<b.len,
+    rid:'',tl:'',t:Math.min(t,tt),day:'',dmg:0,pray:0,give:0,vt:0,vk:0,gifts:{},help:{},msgs:[],mt:null,ds:{},dn:{},mo:{},mp:{},bo:{},g:o&&o.g?o.g:['main','葡萄仙宗',0,0],gl:null,ord:o||null,ty:TYPE[b.ty][0],join:T0+b.join};
+  cache[b.i]={slot,v:z};return z}
+// 近況：和 6 小時前相比做了什麼
+function news(b,t){const back=Math.max(T0+b.join+1,t-6*H),sv=cache[b.i];delete cache[b.i];const a=one(b,back);delete cache[b.i];const z=one(b,t);if(sv)cache[b.i]=sv;const o=[];if(z.lv>a.lv)o.push(`從 ${a.lv} 級練到 ${z.lv} 級`);const gs=Object.keys(z.gear).filter(k=>!a.gear[k]||z.gear[k][0]>a.gear[k][0]).sort((x,y)=>z.gear[y][0]-z.gear[x][0]);gs.slice(0,2).forEach(k=>o.push(`換上【${C.Q[z.gear[k][0]][0]}】${C.SLOTS[k][1]}`));if(z.at&&(!a.at||z.at[1]>a.at[1]))o.push(`${C.ARTS[z.at[0]][0]}升到 ${z.at[1]} 級`);if(z.rb>a.rb)o.push(`秘境闖到第 ${z.rb} 層`);if(!o.length)o.push(z.on?'正在打坐修練':'去休息了');return o.slice(0,4)}
+const list=t=>N?base.slice(0,N).filter(b=>joined(b,t)).map(b=>one(b,t)):[];
+const get=(id,t)=>{const m=/^bot(\d+)$/.exec(id||''),b=m&&base[+m[1]];return b&&b.i<N&&joined(b,t)?one(b,t):undefined};
+// 交情：資助越多越熟；0～5 顆心
+const heart=b=>{const o=ord[b.i];return o?Math.min(5,1+Math.floor(Math.sqrt((o.f||0)/400))):0};
+g.BOTS={news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);cache={}}};
+if(typeof module!=='undefined')module.exports=g.BOTS;
+})(typeof window!=='undefined'?window:globalThis);
