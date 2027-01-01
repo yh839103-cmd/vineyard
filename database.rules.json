@@ -117,6 +117,25 @@
           ".validate": false
         }
       }
+    },
+    "ev": {
+      "$ev": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['j', 't'])",
+          "j": {
+            ".validate": "newData.isString() && newData.val().length < 600"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

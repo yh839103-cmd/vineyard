@@ -44,6 +44,9 @@ window.ACCT={get why(){return why},
  // 改用 Google 帳號原有的進度；那邊若沒有存檔，就把目前的進度帶過去
  async use(){own=true;try{await leave();const u=(await auth.signInWithCredential(cred)).user,s=await wait(base.ref('saves/'+u.uid).once('value'),15000,'timeout').catch(()=>({exists:()=>true}));return{uid:u.uid,has:s.exists()}}catch(e){own=false;why=String(e&&e.code||e);return null}}};
 // 先把登入元件載好：手機瀏覽器只允許「按下的瞬間」開視窗，臨時載入會太慢而被擋
+// 圍剿仙王：伺服器時間、同場傷害
+let skew=0;if(on)base.ref('.info/serverTimeOffset').on('value',s=>skew=s.val()||0);const evMap=s=>{const o={};s.forEach(c=>{const d=read(c.val());if(d)o[c.key]=d});return o};
+window.ACCT.raid={skew:()=>skew,join(id,f){if(!on||!me)return()=>{};const q=base.ref('ev/'+id),h=q.on('value',s=>f(evMap(s)),()=>f(null));return()=>q.off('value',h)},get:async id=>{if(!on||!me)return null;try{return evMap(await wait(base.ref('ev/'+id).once('value'),9000,'slow'))}catch(e){return null}},put:(id,o)=>!on||!me?Promise.resolve():base.ref('ev/'+id+'/'+me.uid).set({j:JSON.stringify(o),t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})};
 // 收支明細：自己寫、自己和管理員看
 window.ACCT.log={get:async()=>{if(!on||!me)return null;try{return read((await wait(base.ref('logs/'+me.uid).once('value'),8000,'slow')).val())}catch(e){return null}},set:async o=>{if(!on||!me)return true;try{await wait(base.ref('logs/'+me.uid).set({j:JSON.stringify(o),t:firebase.database.ServerValue.TIMESTAMP}),15000,'slow');return true}catch(e){return/permission/i.test(String(e&&(e.code||e.message)))}}};
 // 接手：如果同一個帳號正在別的地方玩，先請那邊把最新進度存好，再讀存檔
