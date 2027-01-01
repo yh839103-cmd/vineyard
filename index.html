@@ -88,11 +88,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur i
 #arb{position:absolute;right:10px;top:252px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#a8f0ff,#2a5fb0 62%,#122a5c);border:2px solid #ffe7a3;box-shadow:0 2px 8px #0008}#arb img{width:32px;height:32px;object-fit:contain;display:block;margin:0 auto -4px}#arb b{font-size:12px;line-height:14px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}.bf{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 11px;margin:8px 0;border-radius:12px;border:2px solid;background:#f7efd9}.bf img{width:46px;height:46px;object-fit:contain;flex:none}.bf b{display:block;font-size:17px}.bf span{font-size:14px;font-weight:700}.bf i{font-style:normal;font-size:12px;color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}.chs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}.chs span{font-size:12px;font-weight:700;color:#fff;border-radius:7px;padding:2px 7px}.ars{display:flex;gap:6px;margin-bottom:8px}.ars button{flex:1;min-width:0;border-radius:11px;border:2px solid #cdb283;background:#ecd9b4;padding:4px 0}.ars button.sel{border-color:#b0352c;background:#ffe9a8}.ars button.no img{filter:grayscale(1) brightness(.6);opacity:.6}.ars img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto}.ars small{font-size:11px;font-weight:700;display:block;line-height:14px;position:relative}.stz{color:#e0921a;letter-spacing:2px;font-size:20px}.stz s{color:#c9b98f;text-decoration:none}
 .fa[data-a]{cursor:pointer}.fa[data-a]:active{filter:brightness(1.2)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.cmp th{text-align:left;font-weight:500;white-space:nowrap}.cmp td{text-align:right;font-weight:700;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}.cmp tr{border-bottom:1px solid #d9c79a}.cmp th,.cmp td{padding:5px 2px}.cmp tr:first-child td{font-size:13px;color:#1f5f70}.cmp td span{font-weight:900}
+#dmb{top:245px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:12px}#dmb[hidden]{display:none}#idb.dot::after{top:-5px;right:-4px}#idb{position:absolute;left:8px;top:275px;width:52px;height:33px;border-radius:12px;background:#0f2c3ee0;border:2px solid #ffe7a3;color:#fff;display:grid;place-content:center;font-size:12px;line-height:14px;text-align:center}#idb[hidden]{display:none}#idb b{display:block}#idb span{color:#ffe08a;font-weight:900;font-size:12px}
 </style></head><body>
 <div id="app">
  <div id="stage"><canvas id="c" aria-label="浮空仙島與仙藤的 3D 場景"></canvas>
   <div id="top"><button id="ava" data-a="me" aria-label="我的角色"></button><div class="row"><span id="nm"></span><span id="pw" class="serif"></span><button id="net" data-a="sync" aria-label="同步狀態"></button></div><div class="row" id="curs"></div></div>
-  <div id="ev"></div><button id="evb" data-a="raid" hidden></button><button id="mbx" data-a="mail" aria-label="郵件"></button><button id="dmb" data-a="dm" aria-label="開關彈幕"></button><button id="arb" data-a="art" aria-label="本命法寶"></button><button id="rcg" data-a="shop" data-v="g" aria-label="充值禮包"></button><div id="chg" hidden></div><div id="lvl" class="serif"></div>
+  <div id="ev"></div><button id="evb" data-a="raid" hidden></button><button id="mbx" data-a="mail" aria-label="郵件"></button><button id="dmb" data-a="dm" aria-label="開關彈幕"></button><button id="arb" data-a="art" aria-label="本命法寶"></button><button id="idb" data-a="idle" aria-label="掛機收益"></button><button id="rcg" data-a="shop" data-v="g" aria-label="充值禮包"></button><div id="chg" hidden></div><div id="lvl" class="serif"></div>
   <div id="xp"><div class="bar"><u></u><span></span></div><button class="btn s" data-a="trial" id="trb">渡劫</button></div>
   <button id="st" data-a="attr" aria-label="查看完整屬性"></button></div>
  <div id="panel"><div id="gear"></div><button id="say" data-a="chat"></button>
@@ -111,14 +112,14 @@ function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagNam
 function go(){clearTimeout(t);t=setTimeout(fit,120)}fit();addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('pageshow',go);if(vv)vv.addEventListener('resize',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
-<script src="post.js?v=40"></script>
+<script src="post.js?v=41"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=40"></script>
-<script src="net.js?v=40"></script>
-<script src="core.js?v=40"></script>
-<script src="models.js?v=40"></script>
-<script src="sfx.js?v=40"></script><script src="scene.js?v=40"></script>
-<script src="bots.js?v=40"></script><script src="botchat.js?v=40"></script><script src="game.js?v=40"></script>
+<script src="config.js?v=41"></script>
+<script src="net.js?v=41"></script>
+<script src="core.js?v=41"></script>
+<script src="models.js?v=41"></script>
+<script src="sfx.js?v=41"></script><script src="scene.js?v=41"></script>
+<script src="bots.js?v=41"></script><script src="botchat.js?v=41"></script><script src="game.js?v=41"></script>
 </body></html>
