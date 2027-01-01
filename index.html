@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>葡萄仙宗</title>
 <meta name="description" content="3D 修仙放置養成遊戲，點開就能和朋友一起玩。"><meta property="og:title" content="葡萄仙宗"><meta property="og:description" content="砍仙藤、掉法寶、養靈寵、渡劫升級，和朋友合力打妖王。點開就能玩。"><meta name="theme-color" content="#0c1c2c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="葡萄仙宗"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
@@ -36,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #act{display:grid;grid-template-columns:1fr 100px 1fr;align-items:center;gap:6px;height:70px}#qst{display:flex;align-items:center;gap:6px;height:46px;border-radius:9px;background:linear-gradient(#fbf5e4,#e9dcbd);color:var(--ink);padding:3px 7px;text-align:left;font-size:13px;line-height:1.2;font-weight:700}#qst img{width:32px}#qst small{font-size:13px;color:#b0352c;display:block}#qst.ok{background:#ffe08e;}@keyframes pul{to{box-shadow:0 0 14px #ffe08e}}
 #cut{position:relative;z-index:3;width:104px;height:104px;margin:-6px -2px 0;border-radius:50%;background:radial-gradient(circle at 42% 28%,#eafff6,#7fe0c8 46%,#1d7f80);border:5px solid #0c2b3a;box-shadow:0 0 0 3px var(--gold),0 6px 14px #0009;display:grid;place-items:center;align-self:start}#cut:active{transform:scale(.94)}#cut img{width:76px}#cut span{position:absolute;bottom:-11px;display:flex;align-items:center;gap:2px;background:#081420;border:2px solid var(--gold);border-radius:14px;padding:0 10px 0 5px;font-weight:900}#cut span img{width:18px}
 .rnds{display:flex;justify-content:space-evenly}.rnd{position:relative;width:54px;height:50px;border-radius:50%;font-weight:900;font-size:13px;display:grid;place-items:center;align-content:center;line-height:1.15;background:#081420;border:2px solid #6fa9b4}.rnd b{font-size:17px}.rnd.on{background:var(--mint);border-color:#fff;}
-#nav{display:grid;grid-template-columns:1fr 1fr 100px 1fr 1fr;height:62px;margin:2px -10px 0;padding:0 6px max(2px,env(safe-area-inset-bottom));background:#081420;border-top:2px solid #2f6475}#nav button{position:relative;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:14px}#nav img{width:42px;height:38px;object-fit:contain;margin-top:3px}#nav button b{line-height:17px;color:#ffe3a0}
+#nav{display:grid;grid-template-columns:1fr 1fr 100px 1fr 1fr;height:calc(60px + max(2px,env(safe-area-inset-bottom)));margin:2px -10px 0;padding:0 6px max(2px,env(safe-area-inset-bottom));background:#081420;border-top:2px solid #2f6475}#nav button{position:relative;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:14px}#nav img{width:42px;height:38px;object-fit:contain;margin-top:3px}#nav button b{line-height:17px;color:#ffe3a0}
 #chg{position:absolute;left:0;right:0;bottom:104px;display:grid;justify-items:center;gap:2px;pointer-events:none;text-shadow:0 0 5px #000,0 1px 3px #000}#chg div{display:flex;gap:4px;padding:5px 9px;border-radius:12px;background:#081420cc;border:1px solid #e9c06a88}#chg i{width:17px;height:9px;border-radius:3px;background:#ffffff26;transform:skewX(-14deg)}#chg b{font:900 21px "Noto Serif TC",serif;padding:0 14px 2px;border-radius:13px;background:#081420cc;text-shadow:0 0 1px #fff8}#chg span{font-size:14px;font-weight:700;color:#fff3c9}#cut.more{border-color:#ffd25a;box-shadow:0 0 0 3px #fff2b8,0 0 18px 5px #ffd25a}
 .ft2{position:absolute;z-index:5;pointer-events:none;font-weight:900;white-space:nowrap;opacity:0;text-shadow:0 0 3px #000,0 2px 2px #000;will-change:transform,opacity}
 #stage,#panel{contain:layout paint}#panel{contain:layout}
@@ -67,7 +68,7 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
 @media(max-width:400px){#curs{gap:4px}.cur{padding:1px 7px 1px 1px}#net{padding:0 6px}#pw{font-size:18px;padding:3px 12px 4px}}@media(max-height:760px){#chg{bottom:90px}#chg span{display:none}#chg b{font-size:17px}.cell{aspect-ratio:1/.8}#stage{min-height:285px}#ev{top:66px}}
 @media(max-height:655px){#gear{grid-auto-rows:46px}#gear .cell{aspect-ratio:auto;height:100%}#stage{min-height:255px}}@media(max-height:600px){#gear{grid-auto-rows:42px}#say{display:none}#act{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}.ft,#toast div{animation:none!important}}
-#maint{z-index:90;padding:24px}</style></head><body>
+#maint{z-index:90;padding:24px}.off{display:inline-block;background:#b0352c;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:900;margin-left:5px;vertical-align:1px}.rf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.rf .btn{flex:none}.stp{margin:6px 0;padding-left:24px}.stp li{margin:7px 0}</style></head><body>
 <div id="app">
  <div id="stage"><canvas id="c" aria-label="浮空仙島與仙藤的 3D 場景"></canvas>
   <div id="top"><button id="ava" data-a="me" aria-label="我的角色"></button><div class="row"><span id="nm"></span><span id="pw" class="serif"></span><button id="net" data-a="sync" aria-label="同步狀態"></button></div><div class="row" id="curs"></div></div>
@@ -82,14 +83,14 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
  <div id="load"><h1>葡萄仙宗</h1><div id="lb"><u></u></div><span id="lt">正在開啟山門</span></div>
 </div>
 <script src="three.min.js"></script>
-<script src="post.js?v=14"></script>
+<script src="post.js?v=15"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=14"></script>
-<script src="net.js?v=14"></script>
-<script src="core.js?v=14"></script>
-<script src="models.js?v=14"></script>
-<script src="scene.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="net.js?v=15"></script>
+<script src="core.js?v=15"></script>
+<script src="models.js?v=15"></script>
+<script src="scene.js?v=15"></script>
+<script src="game.js?v=15"></script>
 </body></html>
