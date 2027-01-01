@@ -4,7 +4,7 @@
       ".read": "auth != null",
       ".indexOn": "t",
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || (auth.uid === 'ADMIN_UID' && !newData.exists()))",
         ".validate": "newData.hasChildren(['j', 't'])",
         "j": { ".validate": "newData.isString() && newData.val().length < 20000" },
         "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
@@ -30,6 +30,39 @@
         "ct": { ".validate": "newData.isNumber() && newData.val() <= now" },
         "$other": { ".validate": false }
       }
+    },
+    "mail": {
+      "all": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+          ".validate": "newData.hasChildren(['j', 't'])",
+          "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$other": { ".validate": false }
+        }
+      },
+      "u": {
+        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$id": {
+            ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+            ".validate": "newData.hasChildren(['j', 't'])",
+            "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
+            "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "cfg": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+      ".validate": "newData.hasChildren(['j', 't'])",
+      "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
+      "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
+      "$other": { ".validate": false }
     }
   }
 }

@@ -44,6 +44,8 @@ window.ACCT={get why(){return why},
  // 改用 Google 帳號原有的進度；那邊若沒有存檔，就把目前的進度帶過去
  async use(){own=true;try{await leave();const u=(await auth.signInWithCredential(cred)).user,s=await wait(base.ref('saves/'+u.uid).once('value'),15000,'timeout').catch(()=>({exists:()=>true}));return{uid:u.uid,has:s.exists()}}catch(e){own=false;why=String(e&&e.code||e);return null}}};
 // 先把登入元件載好：手機瀏覽器只允許「按下的瞬間」開視窗，臨時載入會太慢而被擋
+// 郵件與伺服器設定：只讀，寫入只有管理員可以（由資料庫規則把關）
+window.ACCT.feed=f=>{if(!on||!me)return;const one=(k,p)=>base.ref(p).on('value',s=>{const o={};s.forEach(c=>{const d=read(c.val());if(d)o[c.key]=d});f(k,o)},()=>{});one('all','mail/all');one('me','mail/u/'+me.uid);base.ref('cfg').on('value',s=>f('cfg',read(s.val())||{}),()=>{})};
 window.ACCT.warm=async()=>{if(!on)return'off';try{const d=auth._delegate||auth,r=d._popupRedirectResolver;if(r&&r._initialize){await r._initialize(d);return'ready'}return'none'}catch(e){return String(e&&e.code||e)}};
 if(on)first.then(()=>setTimeout(()=>ACCT.warm(),1500)).catch(()=>{});
 window.claude={use:async n=>{if(!on)return null;try{await login();return{db,user,room}[n]||null}catch(e){console.warn('連線失敗',e&&e.code);return null}}};

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>葡萄仙宗 後台</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#122a3c">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#1c2a33;--mut:#61717b;--line:#d7dedc;--pri:#1f6f7f;--pri2:#e4f1f2;--ok:#237a4b;--bad:#b0352c;--badbg:#fbeae7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:#122a3c;color:#fff;padding:12px 16px}header>div{max-width:920px;margin:auto;display:flex;align-items:center;gap:12px}header img{width:36px;height:36px;border-radius:9px}header b{font-size:18px}header span{margin-left:auto;font-size:14px;color:#b9cbd3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:920px;margin:auto;padding:16px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}nav button{background:none;border:0;padding:11px 14px;font:inherit;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}nav .on{color:var(--pri);border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px}label{display:block;font-weight:600;margin:12px 0 4px}label small,.mut{font-weight:400;color:var(--mut);font-size:14px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #b6c3c4;border-radius:8px;padding:9px 11px;min-height:44px}textarea{min-height:96px;resize:vertical}input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--pri);flex:none}
+:focus-visible{outline:3px solid #7cc0cd;outline-offset:1px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px}.ck{display:flex;align-items:center;gap:8px;font-weight:400;margin:10px 0}
+.b{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:9px;border:1px solid var(--pri);background:var(--pri);color:#fff;cursor:pointer}.b.w{background:#fff;color:var(--pri)}.b.d{background:#fff;color:var(--bad);border-color:#dba8a2}.b.r{background:var(--bad);border-color:var(--bad)}.b.s{min-height:36px;padding:4px 12px;font-size:14px}.b:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.end{justify-content:flex-end;margin-top:16px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--mut);font-size:14px}.stat b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pick{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}.pick label{display:flex;gap:10px;align-items:center;margin:0;padding:9px 12px;border-bottom:1px solid #eaeeed;font-weight:400}.pick label:last-child{border:0}.pick span{margin-left:auto;color:var(--mut);font-size:14px}
+.it{padding:12px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}.it .row{justify-content:space-between}.it p{margin:4px 0;white-space:pre-wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9c4c4;margin-right:7px}.dot.on{background:#2ea562}
+.msg{padding:11px 14px;border-radius:9px;margin:0 0 16px;background:var(--pri2)}.msg.bad{background:var(--badbg);color:#7c231c}
+dialog{border:0;border-radius:14px;padding:20px;width:min(440px,92vw);color:inherit}dialog::backdrop{background:#0b1a2299}dialog h2{margin-bottom:8px}dialog ul{margin:8px 0;padding-left:20px}
+.hero{max-width:400px;margin:12vh auto;text-align:center}.hero img{width:84px;border-radius:20px}
+@media(max-width:560px){.stat{gap:8px}.stat div{padding:10px 12px}.stat b{font-size:22px}}
+</style></head><body>
+<header><div><img src="icon-192.png" alt=""><b>葡萄仙宗 後台</b><span id="who"></span><button class="b w s" id="out" hidden>登出</button></div></header>
+<main>
+<div id="login" class="hero card"><img src="icon-192.png" alt=""><h2 style="margin-top:14px">管理員登入</h2><p class="mut">只有遊戲擁有者的 Google 帳號可以使用。這裡登入不會影響你遊戲裡的角色。</p><p id="lmsg" class="msg bad" hidden></p><button class="b" id="go">使用 Google 登入</button></div>
+<div id="app" hidden>
+<div class="stat"><div>玩家<b id="s1">–</b></div><div>現在在線<b id="s2">–</b></div><div>今天玩過<b id="s3">–</b></div></div>
+<nav id="tabs" style="margin-top:16px"></nav><p id="note" class="msg" role="status" hidden></p>
+<section data-t="寄信"><div class="card"><h2>寄出補償或獎勵</h2>
+ <div class="row" id="tpl"></div>
+ <label>寄給誰</label><div class="row"><label class="ck"><input type="radio" name="to" value="all" checked>全部玩家</label><label class="ck"><input type="radio" name="to" value="pick">指定玩家</label></div>
+ <div id="pk" hidden><input id="find" placeholder="搜尋名字" aria-label="搜尋名字"><div class="pick" id="plist"></div></div>
+ <label class="ck" id="nwl"><input type="checkbox" id="nw">寄出之後才加入的新玩家也能領</label>
+ <label for="ti">標題</label><input id="ti" maxlength="30" placeholder="例如：停機補償"><label for="bo">內容 <small>可以不填</small></label><textarea id="bo" maxlength="500"></textarea>
+ <label>附件 <small>不送的留空</small></label><div class="g" id="items"></div>
+ <div class="g" style="grid-template-columns:1fr 1fr"><div><label for="gq">附贈裝備</label><select id="gq"></select></div><div><label for="dy">保留多久</label><select id="dy"><option value="3">3 天</option><option value="7">7 天</option><option value="14" selected>14 天</option><option value="30">30 天</option></select></div></div>
+ <div class="row end"><button class="b" id="send">預覽並寄出</button></div></div></section>
+<section data-t="已寄出" hidden><div class="card"><h2>已寄出的郵件</h2><p class="mut">收回後，還沒領的人就領不到；已經領走的不會扣回。</p><div id="sent"></div></div></section>
+<section data-t="玩家" hidden><div class="card"><h2>玩家名單</h2><input id="find2" placeholder="搜尋名字" aria-label="搜尋名字"><div id="players" style="margin-top:6px"></div></div></section>
+<section data-t="伺服器" hidden><div class="card"><h2>開服／關服</h2><p id="sv"></p><label for="sm">關服時顯示的文字</label><input id="sm" maxlength="80" placeholder="正在更新，等等就回來。"><div class="row end"><button class="b" id="svb"></button></div></div>
+ <div class="card"><h2>每日充值點</h2><label for="dz">每人每天可以領多少點</label><input id="dz" type="number" min="1" max="100000" inputmode="numeric"><div class="row end"><button class="b" id="dzb">儲存</button></div></div>
+ <div class="card"><h2>公告</h2><label for="nt">內容 <small>玩家進遊戲時會看到一次，清空就是取消</small></label><textarea id="nt" maxlength="300"></textarea><div class="row end"><button class="b" id="ntb">發布公告</button></div></div></section>
+</div></main>
+<dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div class="row end"><button class="b w" id="dn">取消</button><button class="b" id="dy2">確定</button></div></dialog>
+<script src="config.js"></script><script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-database-compat.js"></script><script src="core.js?v=20"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=n=>Number(n).toLocaleString('zh-TW'),when=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const C=window.CORE||window.C||window.GAME,MN={cz:'充值點',...C.RES};
+// 用獨立的登入身分，不會動到遊戲本身的登入
+const app=firebase.initializeApp(window.FIREBASE_CONFIG,'admin'),auth=app.auth(),db=app.database();if(window.EMU){auth.useEmulator(EMU.auth);db.useEmulator('localhost',EMU.db)}
+const TS=firebase.database.ServerValue.TIMESTAMP,rd=v=>{try{return v&&JSON.parse(v.j)}catch(e){return null}},put=(r,o)=>r.set({j:JSON.stringify(o),t:TS});
+let P=[],ON={},ALL={},U={},cfg={},sel=new Set(),started=false;
+const say=(t,bad)=>{const e=$('#note');e.textContent=t;e.className='msg'+(bad?' bad':'');e.hidden=false;e.scrollIntoView({block:'nearest'});clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,6000)};
+const fail=e=>say(/permission/i.test(String(e&&(e.code||e.message)))?'沒有權限：這個帳號不是管理員，或資料庫規則還沒更新':'沒有成功：'+(e&&(e.code||e.message)),1);
+const ask=(t,html,ok,red)=>new Promise(r=>{$('#dt').textContent=t;$('#db').innerHTML=html;const y=$('#dy2'),d=$('#dlg');y.textContent=ok;y.className='b'+(red?' r':'');d.returnValue='';y.onclick=()=>d.close('y');$('#dn').onclick=()=>d.close('');d.onclose=()=>r(d.returnValue==='y');d.showModal()});
+const lerr=t=>{$('#lmsg').textContent=t;$('#lmsg').hidden=!t};
+$('#go').onclick=async()=>{lerr('');try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(p)}catch(e){if(!/closed|cancelled/.test(e.code))lerr(/blocked/.test(e.code)?'瀏覽器擋住了登入視窗，請允許彈出視窗後再按一次':'登入失敗：'+e.code)}};
+$('#out').onclick=()=>auth.signOut().then(()=>location.reload());
+auth.onAuthStateChanged(async u=>{if(!u){$('#login').hidden=false;$('#app').hidden=true;return}$('#who').textContent=u.email||'';$('#out').hidden=false;
+  // 讀得到所有人的信箱才是管理員；由資料庫規則判斷，不是靠這個頁面
+  try{await db.ref('mail/u').limitToFirst(1).once('value')}catch(e){lerr('「'+(u.email||'這個帳號')+'」不是管理員，請登出後換擁有者的帳號');$('#go').hidden=true;return}
+  $('#login').hidden=true;$('#app').hidden=false;if(started)return;started=true;
+  db.ref('players').on('value',s=>{P=[];s.forEach(c=>{const d=rd(c.val());if(d)P.push({id:c.key,t:c.val().t,name:String(d.name||'').slice(0,10),lv:+d.lv||1,pow:+d.pow||0,rid:d.rid||''})});P.sort((a,b)=>b.pow-a.pow);draw()},fail);
+  db.ref('online').on('value',s=>{ON=s.val()||{};draw()},()=>{});
+  db.ref('mail/all').on('value',s=>{ALL={};s.forEach(c=>{const d=rd(c.val());if(d)ALL[c.key]=d});sent()},fail);
+  db.ref('mail/u').on('value',s=>{U={};s.forEach(c=>{c.forEach(m=>{const d=rd(m.val());if(d)(U[m.key]=U[m.key]||{...d,to:[]}).to.push(c.key)})});sent()},fail);
+  db.ref('cfg').on('value',s=>{cfg=rd(s.val())||{};srv()},fail)});
+// 分頁
+const secs=[...document.querySelectorAll('section')];$('#tabs').innerHTML=secs.map((s,i)=>`<button class="${i?'':'on'}" data-i="${i}">${s.dataset.t}</button>`).join('');const tab=i=>{secs.forEach((s,k)=>s.hidden=k!==i);[...$('#tabs').children].forEach((b,k)=>b.className=k===i?'on':'')};$('#tabs').onclick=e=>{const i=e.target.dataset.i;if(i!=null)tab(+i)};
+// 寄信表單
+$('#items').innerHTML=Object.keys(MN).map(k=>`<div><label for="i_${k}">${MN[k]}</label><input id="i_${k}" type="number" min="0" max="10000000" inputmode="numeric" placeholder="0"></div>`).join('');
+$('#gq').innerHTML='<option value="">不送</option>'+C.Q.map((q,i)=>`<option value="${i}">【${q[0]}】隨機一件</option>`).join('');
+const T=[['停機補償','更新期間造成不便，送上補償，謝謝大家。',{dew:300,pearl:100}],['活動獎勵','謝謝參加活動！',{cz:200,pearl:50,invite:2}],['新手支援','一點心意，祝你早日渡劫。',{dew:500,grape:60,oil:15,coin:5000}]];
+$('#tpl').innerHTML='<span class="mut">套用範本：</span>'+T.map((t,i)=>`<button class="b w s" data-i="${i}">${t[0]}</button>`).join('');$('#tpl').onclick=e=>{const t=T[e.target.dataset.i];if(!t)return;$('#ti').value=t[0];$('#bo').value=t[1];Object.keys(MN).forEach(k=>$('#i_'+k).value=t[2][k]||'')};
+const mode=()=>document.querySelector('[name=to]:checked').value;document.querySelectorAll('[name=to]').forEach(r=>r.onchange=()=>{$('#pk').hidden=mode()==='all';$('#nwl').hidden=mode()!=='all'});
+const act=p=>ON[p.id]?'<span class="dot on"></span>':'<span class="dot"></span>';
+function draw(){const d0=new Date();d0.setHours(0,0,0,0);$('#s1').textContent=P.length;$('#s2').textContent=Object.keys(ON).length;$('#s3').textContent=P.filter(p=>p.t>=d0).length;
+  const f=$('#find').value.trim(),f2=$('#find2').value.trim(),dup={};P.forEach(p=>dup[p.name]=(dup[p.name]||0)+1);
+  $('#plist').innerHTML=P.filter(p=>p.name.includes(f)).map(p=>`<label><input type="checkbox" value="${p.id}"${sel.has(p.id)?' checked':''}><div>${act(p)}${esc(p.name)}</div><span>${p.lv} 級・戰力 ${fmt(p.pow)}</span></label>`).join('')||'<p class="mut" style="padding:0 12px">沒有符合的玩家</p>';
+  $('#players').innerHTML=P.filter(p=>p.name.includes(f2)).map(p=>`<div class="it"><div class="row"><div><b>${act(p)}${esc(p.name)}</b>${dup[p.name]>1?' <small class="mut">（同名）</small>':''}<div class="mut">${p.lv} 級・${C.tierName(p.lv)}　戰力 ${fmt(p.pow)}<br>最後上線 ${when(p.t)}</div></div><div class="row"><button class="b w s" data-m="${p.id}">寄信</button><button class="b d s" data-x="${p.id}">移出排行</button></div></div></div>`).join('')||'<p class="mut">沒有符合的玩家</p>'}
+$('#find').oninput=$('#find2').oninput=draw;$('#plist').onchange=e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value)};
+$('#players').onclick=async e=>{const m=e.target.dataset.m,x=e.target.dataset.x;if(m){sel=new Set([m]);document.querySelector('[name=to][value=pick]').click();draw();tab(0);$('#ti').focus()}
+  if(x){const p=P.find(a=>a.id===x);if(await ask('把「'+p.name+'」移出排行榜？','<p>用來清掉重複或不玩的舊角色。存檔不會刪除，如果他再上線，會重新出現在排行榜。</p>','移出',1))db.ref('players/'+x).remove().then(()=>say('已移出排行榜'),fail)}};
+const lines=m=>[...Object.keys(m.it||{}).map(k=>(MN[k]||k)+' ×'+fmt(m.it[k])),...(m.q!=null?['【'+C.Q[m.q][0]+'】裝備 1 件']:[])];
+$('#send').onclick=async()=>{const it={};for(const k in MN){const n=Math.floor(+$('#i_'+k).value||0);if(n<0||n>1e7)return say(MN[k]+'的數量要在 0 到 1000 萬之間',1);if(n)it[k]=n}
+  const all=mode()==='all',to=[...sel].filter(i=>P.some(p=>p.id===i)),title=$('#ti').value.trim(),body=$('#bo').value.trim();if(!title)return say('請填標題',1);if(!all&&!to.length)return say('請至少選一位玩家',1);
+  const now=Date.now(),days=+$('#dy').value,m={title,body,it,at:now,exp:now+days*864e5};if($('#gq').value!=='')m.q=+$('#gq').value;if(all&&$('#nw').checked)m.nw=1;const l=lines(m);
+  const who=all?'全部玩家（目前 '+P.length+' 位'+(m.nw?'，包含之後加入的':'')+'）':to.map(i=>esc(P.find(p=>p.id===i).name)).join('、');
+  if(!await ask('確定寄出？',`<p><b>寄給：</b>${who}</p><p><b>${esc(title)}</b></p>${body?`<p style="white-space:pre-wrap">${esc(body)}</p>`:''}${l.length?`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="mut">沒有附件</p>'}<p class="mut">保留 ${days} 天</p>`,'寄出'))return;
+  $('#send').disabled=true;try{const id=db.ref('mail/all').push().key;if(all)await put(db.ref('mail/all/'+id),m);else await Promise.all(to.map(u=>put(db.ref('mail/u/'+u+'/'+id),m)));say('寄出了，玩家馬上就會收到');['ti','bo','gq',...Object.keys(MN).map(k=>'i_'+k)].forEach(k=>$('#'+k).value='');sel.clear();draw()}catch(e){fail(e)}$('#send').disabled=false};
+function sent(){const a=[...Object.keys(ALL).map(id=>({id,...ALL[id],all:1})),...Object.keys(U).map(id=>({id,...U[id]}))].sort((x,y)=>y.at-x.at);$('#sent').innerHTML=a.map(m=>`<div class="it"><div class="row"><div style="min-width:0;flex:1"><b>${esc(m.title)}</b><div class="mut">${when(m.at)} 寄給 ${m.all?'全部玩家':m.to.map(u=>esc((P.find(p=>p.id===u)||{name:'（已離開）'}).name)).join('、')}・${m.exp<Date.now()?'已過期':'到 '+when(m.exp)}</div>${m.body?`<p>${esc(m.body)}</p>`:''}<div>${lines(m).join('、')||'<span class="mut">沒有附件</span>'}</div></div><button class="b d s" data-r="${m.id}">${m.exp<Date.now()?'刪除':'收回'}</button></div></div>`).join('')||'<p class="mut">還沒有寄過郵件</p>'}
+$('#sent').onclick=async e=>{const id=e.target.dataset.r;if(!id)return;const m=ALL[id]||U[id];if(!await ask('收回「'+m.title+'」？','<p>還沒領的玩家就領不到了，已經領走的不會扣回。</p>','收回',1))return;try{if(ALL[id])await db.ref('mail/all/'+id).remove();else await Promise.all(m.to.map(u=>db.ref('mail/u/'+u+'/'+id).remove()));say('已收回')}catch(x){fail(x)}};
+// 伺服器
+function srv(){const o=cfg.open!==false;$('#sv').innerHTML=o?'<span class="dot on"></span><b>開放中</b>':'<span class="dot" style="background:#d2483c"></span><b>關服中</b>，玩家會看到維護畫面';$('#svb').textContent=o?'關服':'重新開放';$('#svb').className='b'+(o?' r':'');if(document.activeElement!==$('#sm'))$('#sm').value=cfg.msg||'';if(document.activeElement!==$('#dz'))$('#dz').value=cfg.daily||C.CZ_DAY;if(document.activeElement!==$('#nt'))$('#nt').value=cfg.notice||''}
+const save=(o,t)=>put(db.ref('cfg'),{...cfg,...o}).then(()=>say(t),fail);
+$('#svb').onclick=async()=>{const o=cfg.open!==false;if(o&&!await ask('要關服嗎？','<p>正在玩的人會先自動存檔，然後看到維護畫面。你可以隨時重新開放。</p>','關服',1))return;save({open:!o,msg:$('#sm').value.trim()},o?'已關服':'已重新開放')};
+$('#dzb').onclick=()=>{const n=Math.floor(+$('#dz').value);if(!(n>=1&&n<=1e5))return say('請填 1 到 100000',1);save({daily:n},'每天改成 '+fmt(n)+' 點')};
+$('#ntb').onclick=()=>save({notice:$('#nt').value.trim()},$('#nt').value.trim()?'公告已發布':'公告已取消');
+</script></body></html>

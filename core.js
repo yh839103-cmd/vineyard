@@ -125,7 +125,7 @@ const bossNeed=k=>Math.round(5000*1.8**(k-1));
 function bossTier(sum){let k=0,s=0;while(k<12&&s+bossNeed(k+1)<=sum)s+=bossNeed(++k);return{k,cur:Math.round(sum-s),need:bossNeed(k+1)}}
 function plot(lv,r=Math.random){const t=['dew','coin','grape','oil','pearl','invite'],w=[30,26,22,12,8,2];let x=r()*100,i=0;while(i<5&&(x-=w[i])>0)i++;
   const l=1+Math.floor(r()*r()*4),a={dew:22,coin:60+lv*8,grape:14,oil:3,pearl:8,invite:1}[t[i]];return{r:t[i],l,n:Math.round(a*(t[i]==='invite'?1:l)),min:8*l+(t[i]==='invite'?40:0),end:0}}
-function fresh(name,look){return{v:2,xv:1,t:Date.now(),name,look,lv:1,xp:0,dew:200,dewT:Date.now(),coin:100,pearl:60,grape:20,oil:5,invite:1,vine:1,vineEnd:0,helped:[],ride:0,fruits:Array(9).fill(0),pts:0,trial:0,gear:{},pend:null,pets:{lamb:1},pet:'lamb',heroes:{},shard:{},team:[],stage:1,tower:1,score:1000,give:0,plots:[],day:{},sign:{n:0,last:''},quest:0,qbase:0,chops:0,auto:{q:3,up:true,attr:''},gifts:{},help:{},msgs:[]}}
+function fresh(name,look){return{v:2,xv:1,born:Date.now(),t:Date.now(),name,look,lv:1,xp:0,dew:200,dewT:Date.now(),coin:100,pearl:60,grape:20,oil:5,invite:1,vine:1,vineEnd:0,helped:[],ride:0,fruits:Array(9).fill(0),pts:0,trial:0,gear:{},pend:null,pets:{lamb:1},pet:'lamb',heroes:{},shard:{},team:[],stage:1,tower:1,score:1000,give:0,plots:[],day:{},sign:{n:0,last:''},quest:0,qbase:0,chops:0,auto:{q:3,up:true,attr:''},gifts:{},help:{},msgs:[]}}
 // 珍寶閣：六件隨機貨，每 4 小時換一批。價格以坊市單價為準再打折；想調整就改這裡
 const MK={n:6,hours:4,freeRf:1,rfCost:[10,15,20,30,40,50,60,80],maxRf:8,stock:[20,40,60]};
 const MKP=[['dew',[40,80,150],3],['grape',[20,40,80],3],['oil',[5,10,20],3],['invite',[1,2],2],['pearl',[5,10],1.2],['coin',[1,2],1.5],['gear',[3,4,5],4]];
