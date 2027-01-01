@@ -13,13 +13,28 @@ const base=[];for(let i=0;i<100;i++){const r=rng('vine-bot-'+i),ty=Math.floor(r(
     lv:top?208+r()*24:140+r()*62,join:Math.pow(r(),1.7)*60*H,tau:(top?2.9:3.5)+r()*1.8,on:r()*24,len:5+r()*9,sc:r(),seed:r(),arK:C.AK.filter(k=>k!=='tpag')[Math.floor(r()*4)]})}
 // 真人的安排：同一位道友只聽最早找他的人
 let ord={};
-function setOrders(list){const o={};list.forEach(p=>{for(const k in p.bo||{}){const b=p.bo[k];if(!base[k])continue;if(!o[k]||b.t<o[k].t||(b.t===o[k].t&&p.id<o[k].by))o[k]={...b,by:p.id,byName:p.name,g:b.g&&p.g&&p.g[0]!=='main'?p.g:null}}});const s=JSON.stringify(o);if(s!==setOrders.s){setOrders.s=s;ord=o;cache={}}}
+function setOrders(list){const o={};list.forEach(p=>{for(const k in p.bo||{}){const b=p.bo[k];if(!base[k])continue;if(!o[k]||b.t<o[k].t||(b.t===o[k].t&&p.id<o[k].by))o[k]={...b,by:p.id,byName:p.name,g:b.g&&p.g&&p.g[0]!=='main'?p.g:null}}});const s=JSON.stringify(o);if(s!==setOrders.s){setOrders.s=s;ord=o;cache={};stamp++}}
 const joined=(b,t)=>t>=T0+b.join;
 // 某個時間點的養成進度：前面快、後面慢，之後仍會穩定小幅成長
-function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,t-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o){dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(6,Math.sqrt((o.f||0)/3000));dd+=fed*.35}
+function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,t-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o)dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(14,Math.sqrt(fedAt(b,o,t)/3000));dd+=fed*.35;
   const p=.05*(1-Math.exp(-dd*16))+.95*(1-Math.exp(-dd/b.tau))+dd*.004,w=q[3],s=w.reduce((a,x)=>a+x,0),dir=o&&DIR[o.d]&&DIR[o.d][1],mix=dir?Math.min(.75,Math.max(0,t-o.t)/DAY*.25+.12):0,ws=dir?dir.reduce((a,x)=>a+x,0):1;
   const v=w.map((x,i)=>.55+.45*((x/s)*5*(1-mix)+(dir?dir[i]/ws*5*mix:0)));return{p,v,lv:Math.max(1,Math.round(1+(b.lv-1)*Math.min(1.25,p)*(.9+.1*v[0])))}}
-let cache={};
+let cache={},stamp=0;
+// ---- 收到的東西與身上的資源 ----
+// 各種資源換算成「養成值」；寄給全部人或指定給他的都算，他上線後才會領
+const VAL={dew:1,pearl:8,coin:.02,grape:4,oil:12,invite:40,cz:5,xt:20,ess:3};let gifts=[];
+function setGifts(all){const a=[];for(const id in all||{}){const m=all[id];if(!m||!(m.at>0))continue;const it=m.bt?m.bit:m.it;if(!it||!Object.keys(it).length)continue;a.push({id,at:+m.at,to:Array.isArray(m.bt)?m.bt:null,nw:m.nw?1:0,exp:+m.exp||9e15,it})}a.sort((x,y)=>x.at-y.at);const s=JSON.stringify(a);if(s!==setGifts.s){setGifts.s=s;gifts=a;cache={};stamp++}}
+// 打過的仙王：誰參加、打多少、第幾名都由場次算出；獎品照名次發
+let evL=[],fm={};function setEvents(l){const a=(l||[]).filter(e=>e&&e.at>=T0&&e.id).map(e=>({id:e.id,at:+e.at,len:+e.len||300})).sort((x,y)=>x.at-y.at),s=JSON.stringify(a);if(s!==setEvents.s){setEvents.s=s;evL=a;cache={};stamp++}}
+function fight(ev){const k=ev.id+'|'+stamp;if(fm[k])return fm[k];if(Object.keys(fm).length>60)fm={};const l=base.filter(b=>b.i<N&&joined(b,ev.at)).map(b=>past(b,ev.at)).filter(p=>p.lv>=8&&p.on&&rng(ev.id+p.id)()<.6).slice(0,24).map(p=>{const r=rng('d'+ev.id+p.id);return{p,k:2.2+r()*4.2,w:r()*6,b:C.raidB(p.pow)}});l.sort((x,y)=>hurt(y,ev.len)-hurt(x,ev.len));return fm[k]=l}
+const hurt=(x,sec)=>Math.round(x.b*x.k*Math.max(0,sec-x.w)*(1+.05*Math.sin(sec/7+x.k)));
+// 這位道友領到的東西：什麼時候領、還剩多少沒花（領了之後會在一兩天內花完）
+function got(b,t){const J=T0+b.join,o=[];for(const g of gifts){if(g.to?!g.to.includes('bot'+b.i):(J>g.at&&!g.nw))continue;const at=Math.max(J,g.at)+rng(g.id+b.i)()*(b.i%3?2:5)*H;if(at>t||at>g.exp)continue;o.push({at,it:g.it,left:Math.exp(-(t-at)/H/(8+b.seed*20))})}for(const e of evL){const at=e.at+e.len*1e3+6e4;if(at>t)break;const i=fight(e).findIndex(x=>x.p.i===b.i);if(i<0)continue;const z=C.raidPrize(i+1,1);o.push({at,it:z.it,ev:e.id,rank:i+1,left:Math.exp(-(t-at)/H/(8+b.seed*20))})}return o}
+const fedAt=(b,o,t)=>{let f=0;if(o){if(o.h&&o.h.length){for(const x of o.h)if(x[0]<=t)f=x[1]}else f=o.f||0}for(const g of got(b,t)){let v=0;for(const k in g.it)v+=(VAL[k]||0)*Math.max(0,+g.it[k]||0);f+=v*(1-g.left)}return f};
+// 身上的資源：自己賺的存一陣子就花掉，加上收到還沒花的
+function wallet(b,t){const q=TYPE[b.ty],lv=grow(b,t).lv,h=Math.max(0,t-T0-b.join)/H,save=b.ty===3?2.2:1,o={},R={dew:[150*q[1]+lv,5],pearl:[6+lv*.25,20],coin:[200+lv*95,7],grape:[5+lv*.22,11],oil:[1+lv*.06,13],invite:[.12+lv*.003,30],cz:[8.3,40],xt:[lv>8?.5:0,60],ess:[lv>24?9+lv*.12:0,9]};
+  let n=0;for(const k in R){const r=rng(k+b.i),per=R[k][1]*save*(.7+r()*.6),ph=r()*per,x=(h+ph)%per,last=Math.min(h,x);o[k]=Math.floor(R[k][0]*last*(.85+.3*r()));n++}for(const g of got(b,t))for(const k in g.it)if(k in o)o[k]+=Math.floor((+g.it[k]||0)*g.left);return o}
+const chops=(b,t)=>{const lv=grow(b,t).lv;let x=0;for(let i=1;i<lv;i++)x+=C.need(i);return Math.round(x/10)};
 function one(b,t){const slot=Math.floor((t+b.seed*6e5)/6e5),c=cache[b.i];if(c&&c.slot===slot)return c.v;const tt=slot*6e5-b.seed*6e5,{p,v,lv}=grow(b,tt),S=C.fresh(b.name,b.look),r0=rng('g'+b.i);
   S.lv=lv;S.trial=Math.floor((lv-1)/10);S.vine=Math.max(1,Math.min(40,Math.round(1+lv*.16*v[1])));
   // 裝備一件一件換，不會同時全部變強
@@ -33,10 +48,11 @@ function one(b,t){const slot=Math.floor((t+b.seed*6e5)/6e5),c=cache[b.i];if(c&&c
   cache[b.i]={slot,v:z};return z}
 // 近況：和 6 小時前相比做了什麼
 function news(b,t){const back=Math.max(T0+b.join+1,t-6*H),sv=cache[b.i];delete cache[b.i];const a=one(b,back);delete cache[b.i];const z=one(b,t);if(sv)cache[b.i]=sv;const o=[];if(z.lv>a.lv)o.push(`從 ${a.lv} 級練到 ${z.lv} 級`);const gs=Object.keys(z.gear).filter(k=>!a.gear[k]||z.gear[k][0]>a.gear[k][0]).sort((x,y)=>z.gear[y][0]-z.gear[x][0]);gs.slice(0,2).forEach(k=>o.push(`換上【${C.Q[z.gear[k][0]][0]}】${C.SLOTS[k][1]}`));if(z.at&&(!a.at||z.at[1]>a.at[1]))o.push(`${C.ARTS[z.at[0]][0]}升到 ${z.at[1]} 級`);if(z.rb>a.rb)o.push(`秘境闖到第 ${z.rb} 層`);if(!o.length)o.push(z.on?'正在打坐修練':'去休息了');return o.slice(0,4)}
+const past=(b,t)=>{const s=cache[b.i];delete cache[b.i];const v=one(b,t);if(s)cache[b.i]=s;else delete cache[b.i];return v};
 const list=t=>N?base.slice(0,N).filter(b=>joined(b,t)).map(b=>one(b,t)):[];
 const get=(id,t)=>{const m=/^bot(\d+)$/.exec(id||''),b=m&&base[+m[1]];return b&&b.i<N&&joined(b,t)?one(b,t):undefined};
 // 交情：資助越多越熟；0～5 顆心
 const heart=b=>{const o=ord[b.i];return o?Math.min(5,1+Math.floor(Math.sqrt((o.f||0)/400))):0};
-g.BOTS={news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);cache={}}};
+g.BOTS={setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);cache={};stamp++}};
 if(typeof module!=='undefined')module.exports=g.BOTS;
 })(typeof window!=='undefined'?window:globalThis);
