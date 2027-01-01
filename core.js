@@ -12,7 +12,9 @@ const FIN=['fd','fr'],FCAP={fd:200,fr:60};KN.fd='最終增傷';KN.fr='最終減�
 const finX=(it,r)=>{if(it.q>=5)it.x[FIN[Math.floor(r()*2)]]=+(rnd(.8,1.6,r)*(it.q-4)*.5).toFixed(1);return it};
 const FRUIT=[['木','hp',2],['火','crit',1],['土','def',2],['雷','counter',1],['水','heal',.6],['金','atk',2],['光','combo',1],['冰','dodge',.8],['風','spd',2]];
 // 動物同伴：名稱、解鎖關卡、主加成、副屬性、技能名
-const PETS={lamb:['月兔','1','hp','heal','月華一躍'],dove:['仙鶴',10,'spd','dodge','鶴羽紛飛'],donkey:['靈鹿',20,'def','counter','靈角衝撞'],fish:['錦鯉',35,'hp','stun','躍浪'],camel:['玄龜',50,'def','combo','山岳壓頂'],lion:['麒麟',80,'atk','crit','麒麟真火']};
+const PETS={lamb:['月兔','1','hp','heal','月華一躍'],dove:['仙鶴',10,'spd','dodge','鶴羽紛飛'],donkey:['靈鹿',20,'def','counter','靈角衝撞'],fish:['錦鯉',35,'hp','stun','躍浪'],camel:['玄龜',50,'def','combo','山岳壓頂'],lion:['麒麟',80,'atk','crit','麒麟真火'],drake:['雲霄龍寶',Infinity,'atk','combo','龍吟九霄']};
+// 多倍砍樹：倍數、需要的仙藤等級
+const MULT=[[1,1],[2,4],[3,7],[5,10],[10,15]];
 // 仙友：名稱、稀有度、技能、每幾回合、種類、數值、收藏加成（代碼沿用舊版，存檔才接得上）
 const HEROES={david:['陸青鋒',2,'御劍訣',4,'dmg',1.6,'atk'],esther:['蘇晚棠',2,'玉屏護體',5,'shield',.14,'def'],moses:['玄滄真人',3,'斷海訣',6,'dmg',2.6,'atk'],daniel:['聞人靜',1,'鎮魂鈴',6,'stun',1,'spd'],deborah:['葉紅綃',1,'飛花令',4,'dmg',1.3,'atk'],joseph:['藥無塵',2,'回春丹',5,'heal',.12,'hp'],ruth:['阿禾',0,'甘霖術',5,'heal',.08,'hp'],samson:['岳撼山',3,'崩山拳',7,'dmg',3.2,'atk'],peter:['漁九',0,'天羅網',5,'dmg',1.4,'hp'],mary:['白芷',1,'素心咒',6,'heal',.13,'def'],noah:['龜蒙老人',1,'玄甲陣',6,'shield',.16,'hp'],paul:['墨書生',0,'定身符',6,'stun',1,'spd']};
 const RIDES=['紙鶴','酒葫蘆','飛劍','玉如意','仙舟','赤焰輪'];
@@ -62,7 +64,7 @@ const raidB=p=>Math.round(120*Math.pow(Math.max(100,p),.55)),RGOAL=[500,1000,160
 const raidPrize=(rank,goals)=>{const o={xt:10+goals*5,pearl:100+goals*60,cz:100,dew:300+goals*150},x={};if(rank===1){o.xt+=40;o.pearl+=800;o.invite=10;x.tl='t1';x.so='w1';x.gear=1}else if(rank<=3){o.xt+=20;o.pearl+=400;o.invite=5;x.tl='t2';x.gear=0}else if(rank<=10){o.xt+=10;o.pearl+=200;o.invite=2}return{it:o,...x}};
 const rideTier=n=>Math.min(RIDES.length-1,Math.floor(n/20));
 function total(S,swap,church=0){
-  const t=base(S.lv),x={crit:5,combo:3,dodge:3,counter:3,heal:0,stun:0},pc={hp:0,atk:0,def:0,spd:0};SK.forEach(k=>x['r_'+k]=0);x.fd=x.fr=S.trial||0;x.fr+=rideTier(S.ride);
+  const t=base(S.lv),x={crit:5,combo:3,dodge:3,counter:3,heal:0,stun:0},pc={hp:0,atk:0,def:0,spd:0};SK.forEach(k=>x['r_'+k]=0);x.fd=x.fr=S.trial||0;x.fr+=rideTier(S.ride);if(S.ast){x.fd+=5;x.fr+=5}if(S.pets.drake)x.fd+=3;
   const add=(k,v)=>{k in pc?pc[k]+=v:x[k]+=v};
   for(let i=0;i<12;i++){const it=swap&&swap.s===i?swap:S.gear[i];if(!it)continue;KEYS.forEach(k=>t[k]+=it[k]);for(const k in it.x)if(k in x)x[k]+=it.x[k]}
   const rd=fromP(itemP(1+S.ride*.8,1.2));KEYS.forEach(k=>t[k]+=S.ride?rd[k]:0);SK.forEach(k=>x['r_'+k]+=S.ride*.25);
@@ -149,9 +151,10 @@ function market(L,v=1,r=Math.random){const up=Math.max(0,Math.min(Q.length-6,Mat
 const CZ_DAY=200;
 const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],['d30','每日精進禮包',30,'d',1,L=>({dew:300,pearl:25,oil:12,coin:600+L*45})],
  ['new','新手入門禮包',30,'o',1,L=>({dew:500,pearl:150,grape:60,invite:3})],
- ['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
+ ['ast','安鎧助手',648,'o',1,L=>({pearl:300,dew:600}),null,{ast:1},'永久最終增傷 +5%、最終減傷 +5%'],['drake','龍寶降世禮包',648,'o',1,L=>({grape:200,pearl:200}),null,{pet:'drake'},'限定靈獸「雲霄龍寶」，擁有就最終增傷 +3%'],
+ ['chop','豪砍禮包',98,'w',3,L=>({dew:1000})],['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
  ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
 const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
-const api={TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
