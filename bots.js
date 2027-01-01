@@ -14,6 +14,11 @@ const base=[];for(let i=0;i<100;i++){const r=rng('vine-bot-'+i),ty=Math.floor(r(
 // 真人的安排：同一位道友只聽最早找他的人
 let ord={};
 function setOrders(list){const o={};list.forEach(p=>{for(const k in p.bo||{}){const b=p.bo[k];if(!base[k])continue;if(!o[k]||b.t<o[k].t||(b.t===o[k].t&&p.id<o[k].by))o[k]={...b,by:p.id,byName:p.name,g:b.g&&p.g&&p.g[0]!=='main'?p.g:null}}});const s=JSON.stringify(o);if(s!==setOrders.s){setOrders.s=s;ord=o;cache={};stamp++}}
+// 自己找宗門：只挑真人掌門的宗門，每宗最多 10 位；被逐出或掌門關閉就不進去
+let gls=[];
+function setGuilds(list){const o={};list.forEach(p=>{if(!p.g||p.g[0]==='main')return;const q=o[p.g[0]]||(o[p.g[0]]={id:p.g[0],hu:0,t:9e15,L:null});q.hu++;if(p.g[3]>0)q.t=Math.min(q.t,p.g[3]);if(p.gl&&p.gl.id===p.g[0]&&(!q.L||p.gl.t>q.L.t))q.L=p.gl});const a=Object.values(o).filter(q=>q.L&&!q.L.nb).map(q=>({id:q.id,hu:q.hu,t:Math.min(q.t,q.L.t||9e15),n:q.L.n,e:q.L.e,k:Object.keys(q.L.k||{}).filter(x=>/^bot/.test(x))})).sort((x,y)=>x.id<y.id?-1:1),s=JSON.stringify(a);if(s!==setGuilds.s){setGuilds.s=s;gls=a;cache={};stamp++}}
+let agm={};function autoG(t){const key=t+'|'+stamp;if(agm[key])return agm[key];if(Object.keys(agm).length>300)agm={};const out={},by={};for(const b of base){if(b.i>=N||!joined(b,t)||(ord[b.i]&&ord[b.i].g)||rng('gw'+b.i)()>(b.ty===1?.45:.78))continue;let best=null,bs=-1;for(const q of gls){if(q.k.includes(b.id))continue;const r=rng(b.id+q.id),sc=r();if(sc>bs){bs=sc;best={q,at:Math.max(q.t,T0+b.join)+(.1+r()*4)*H}}}if(best&&best.at<=t)(by[best.q.id]=by[best.q.id]||[]).push({b,at:best.at,q:best.q})}
+  for(const id in by){const q=by[id][0].q,inv=Object.values(ord).filter(o=>o.g&&o.g[0]===id).length,cap=Math.max(0,Math.min(10,18-q.hu-inv));by[id].sort((x,y)=>x.at-y.at).slice(0,cap).forEach(x=>out[x.b.i]=[id,q.n,q.e,x.at])}return agm[key]=out}
 const joined=(b,t)=>t>=T0+b.join;
 // 某個時間點的養成進度：前面快、後面慢，之後仍會穩定小幅成長
 function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,t-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o)dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(14,Math.sqrt(fedAt(b,o,t)/3000));dd+=fed*.35;
@@ -44,7 +49,7 @@ function one(b,t){const slot=Math.floor((t+b.seed*6e5)/6e5),c=cache[b.i];if(c&&c
   let at=null;if(lv>24){const s=Math.min(5,Math.floor(lv/38*v[4]*.7)),l=Math.max(1,Math.min(20+s*16,Math.round(lv*.35*v[4])));S.ar={[b.arK]:{l,s}};S.am=b.arK;at=[b.arK,l,s]}
   const st=C.total(S),o=ord[b.i],off=new Date(tt+288e5),h=off.getUTCHours()+off.getUTCMinutes()/60;
   let gpm=null;const gp=()=>{if(gpm)return gpm;gpm={};for(const i in S.gear){const gg={...S.gear};delete gg[i];gpm[i]=Math.max(0,C.power(st)-C.power(C.total({...S,gear:gg})))}return gpm};const z={bot:1,gp,i:b.i,id:b.id,name:b.name,look:b.look,lv,pow:C.power(st),st,sk:C.skills(S),gear,at,stage:Math.max(1,Math.round(lv*.9)),tower:Math.max(1,Math.round(lv*.7)),rb:lv>30?Math.round(3+b.sc*9+lv*.03):0,score:Math.round(1000+(b.sc-.42)*lv*3.2),on:(h-b.on+24)%24<b.len,
-    rid:'',tl:'',t:Math.min(t,tt),day:'',dmg:0,pray:0,give:0,vt:0,vk:0,gifts:{},help:{},msgs:[],mt:null,ds:{},dn:{},mo:{},mp:{},bo:{},g:o&&o.g?o.g:['main','葡萄仙宗',0,0],gl:null,ord:o||null,ty:TYPE[b.ty][0],join:T0+b.join};
+    rid:'',tl:'',t:Math.min(t,tt),day:'',dmg:0,pray:0,give:0,vt:0,vk:0,gifts:{},help:{},msgs:[],mt:null,ds:{},dn:{},mo:{},mp:{},bo:{},g:o&&o.g?o.g:autoG(tt)[b.i]||['main','葡萄仙宗',0,0],auto:!(o&&o.g),gl:null,ord:o||null,ty:TYPE[b.ty][0],join:T0+b.join};
   cache[b.i]={slot,v:z};return z}
 // 近況：和 6 小時前相比做了什麼
 function news(b,t){const back=Math.max(T0+b.join+1,t-6*H),sv=cache[b.i];delete cache[b.i];const a=one(b,back);delete cache[b.i];const z=one(b,t);if(sv)cache[b.i]=sv;const o=[];if(z.lv>a.lv)o.push(`從 ${a.lv} 級練到 ${z.lv} 級`);const gs=Object.keys(z.gear).filter(k=>!a.gear[k]||z.gear[k][0]>a.gear[k][0]).sort((x,y)=>z.gear[y][0]-z.gear[x][0]);gs.slice(0,2).forEach(k=>o.push(`換上【${C.Q[z.gear[k][0]][0]}】${C.SLOTS[k][1]}`));if(z.at&&(!a.at||z.at[1]>a.at[1]))o.push(`${C.ARTS[z.at[0]][0]}升到 ${z.at[1]} 級`);if(z.rb>a.rb)o.push(`秘境闖到第 ${z.rb} 層`);if(!o.length)o.push(z.on?'正在打坐修練':'去休息了');return o.slice(0,4)}
@@ -53,6 +58,6 @@ const list=t=>N?base.slice(0,N).filter(b=>joined(b,t)).map(b=>one(b,t)):[];
 const get=(id,t)=>{const m=/^bot(\d+)$/.exec(id||''),b=m&&base[+m[1]];return b&&b.i<N&&joined(b,t)?one(b,t):undefined};
 // 交情：資助越多越熟；0～5 顆心
 const heart=b=>{const o=ord[b.i];return o?Math.min(5,1+Math.floor(Math.sqrt((o.f||0)/400))):0};
-g.BOTS={setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);cache={};stamp++}};
+g.BOTS={setGuilds,setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);cache={};stamp++}};
 if(typeof module!=='undefined')module.exports=g.BOTS;
 })(typeof window!=='undefined'?window:globalThis);
