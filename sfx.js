@@ -29,5 +29,5 @@ function sync(){for(const k in T)if(k!==cur||!on||hide)T[k].pause();if(!on||!ok|
 ['pointerup','keydown','touchend'].forEach(k=>addEventListener(k,()=>{if(!ok||(on&&cur&&T[cur]&&T[cur].paused)){ok=true;sync()}},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{hide=document.hidden;sync()});addEventListener('pagehide',()=>{hide=true;sync()});addEventListener('pageshow',()=>{hide=document.hidden;sync()});
 window.BGM={get on(){return on},set(v){on=!!v;try{localStorage.setItem('vineBgm',on?'1':'0')}catch(e){}sync()},
- want(k){if(k===cur)return;if(T[k]&&k!=='bgm')T[k].currentTime=0;cur=k;sync()},get state(){return{cur,on,ok,play:Object.keys(T).filter(k=>!T[k].paused)}}};
+ pre(k){try{get(k).load()}catch(e){}},want(k){if(k===cur)return;if(T[k]&&k!=='bgm')T[k].currentTime=0;cur=k;sync()},get state(){return{cur,on,ok,play:Object.keys(T).filter(k=>!T[k].paused)}}};
 })();

@@ -60,7 +60,7 @@ const VQ=[10,8,6,7,6,8,7,6,10,6];
 // 坐騎裝具
 const TACK=[['鞍','hp'],['韁','atk'],['甲','def'],['蹬','spd']],tackCost=l=>({oil:1+Math.floor(l/8),coin:120+l*70}),tackSet=S=>Math.floor(Math.min(...(S.rg||[0,0,0,0]))/10);
 // 限定稱號與外觀：名稱、顏色或種類、加成
-const TITLES={t1:['弒仙者','#ff6a3a',{atk:8,fd:5}],t2:['逆仙者','#b98aff',{hp:6,fd:3}],t3:['誅王先鋒','#3fc2ae',{def:5,fr:1}]};
+const TITLES={t4:['人間至尊','#c99a1e',{atk:10,hp:10}],t1:['弒仙者','#ff6a3a',{atk:8,fd:5}],t2:['逆仙者','#b98aff',{hp:6,fd:3}],t3:['誅王先鋒','#3fc2ae',{def:5,fr:1}]};
 const OUTFIT={w1:['弒仙神斧','w',0,'圍剿仙王第一名'],w2:['霜天戰斧','w',60],a1:['焚天光環','a',45],a2:['霜月光環','a',45],a3:['幻紫光環','a',45],m1:['九霄雲輦','m',90]};
 const raidB=p=>Math.round(120*Math.pow(Math.max(100,p),.55)),RGOAL=[500,1000,1600];
 const raidPrize=(rank,goals)=>{const o={xt:10+goals*5,pearl:100+goals*60,cz:100,dew:300+goals*150},x={};if(rank===1){o.xt+=40;o.pearl+=800;o.invite=10;x.tl='t1';x.so='w1';x.gear=1}else if(rank<=3){o.xt+=20;o.pearl+=400;o.invite=5;x.tl='t2';x.gear=0}else if(rank<=10){o.xt+=10;o.pearl+=200;o.invite=2}return{it:o,...x}};
@@ -73,7 +73,7 @@ const AK=Object.keys(ARTS),ASTAR=[15,25,40,60,90],AOPEN=10,artCap=a=>20+a.s*16,a
 function artStat(k,a){const A=ARTS[k],o={},m=(3+a.l*.25)*(1+a.s*.15),p=x=>['hp','atk','def','spd'].includes(x);o[A[1]]=m;o[A[2]]=p(A[2])?m*.5:1+a.l*.06+a.s*.5;if(a.s)o.fd=a.s;for(const q in o)o[q]=+o[q].toFixed(1);return o}
 const artSkill=(k,a)=>({n:ARTS[k][3],e:ARTS[k][4]-(a.s>=3?1:0),t:ARTS[k][5],v:+(ARTS[k][6]*(1+a.l*.008+a.s*.08)).toFixed(3),art:1});
 const artAll=S=>AK.reduce((n,k)=>n+(S.ar&&S.ar[k]?S.ar[k].s*.5+.5:0),0);
-function total(S,swap,church=0){
+function total(S,swap,church=0){let ascM=1;
   const t=base(S.lv),x={crit:5,combo:3,dodge:3,counter:3,heal:0,stun:0},pc={hp:0,atk:0,def:0,spd:0};SK.forEach(k=>x['r_'+k]=0);x.fd=x.fr=S.trial||0;x.fr+=rideTier(S.ride);if(S.ast){x.fd+=5;x.fr+=5}if(S.pets.drake)x.fd+=3;
   const add=(k,v)=>{k in pc?pc[k]+=v:x[k]+=v};
   for(let i=0;i<12;i++){const it=swap&&swap.s===i?swap:S.gear[i];if(!it)continue;KEYS.forEach(k=>t[k]+=it[k]);for(const k in it.x)if(k in x)x[k]+=it.x[k]}
@@ -90,9 +90,10 @@ function total(S,swap,church=0){
   if(S.rg){TACK.forEach((a,i)=>pc[a[1]]+=S.rg[i]*.3);x.fr+=tackSet(S)}
   if(S.tu&&S.tl&&S.tl[S.tu]&&TITLES[S.tu])for(const k in TITLES[S.tu][2])add(k,TITLES[S.tu][2][k]);
   if(S.so){const n=Object.keys(S.so).filter(k=>OUTFIT[k]).length;KEYS.forEach(k=>pc[k]+=n*1.5)}
+  if(S.asc){const h=Math.max(0,(S.trial||0)-TOP/10);ascM=1+(ASC.pc+h*ASC.per)/100;x.fd+=ASC.fd;x.fr+=ASC.fr}
   if(S.ar){const q=artAll(S);KEYS.forEach(k=>pc[k]+=q);if(S.ar[S.am]&&!S.noArt){const o=artStat(S.am,S.ar[S.am]);for(const k in o)add(k,o[k])}}
   if(S.vs)KEYS.forEach(k=>pc[k]+=S.vs.length*.4);
-  KEYS.forEach(k=>t[k]=Math.round(t[k]*(1+pc[k]/100)));
+  KEYS.forEach(k=>t[k]=Math.round(t[k]*(1+pc[k]/100)*ascM));
   for(const k in x)t[k]=+Math.min(FCAP[k]||70,x[k]).toFixed(1);
   return t}
 function skills(S){const o=[],pl=S.pets[S.pet];if(pl)o.push({n:PETS[S.pet][4],e:5,t:'dmg',v:+(1.4+pl*.06).toFixed(2)});
@@ -101,20 +102,25 @@ const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||
 function mk(L,m,k,x){const b=base(L),f=fromP(itemP(L,m)*12),t={};KEYS.forEach(q=>t[q]=Math.round((b[q]+f[q])*k));SK.forEach(q=>{t[q]=q==='heal'?0:Math.min(35,3+x*(q==='stun'||q==='dodge'?.5:1));t['r_'+q]=Math.min(30,x*.7)});return t}
 function stage(n){const boss=n%10===0,L=1+n*.8,m=1+n*.026,f=FOES[Math.floor((n-1)/2)%5];
   return{n,ch:Math.ceil(n/10),no:(n-1)%10+1,boss,land:LANDS[Math.floor((n-1)/10)%8],art:f[0],name:boss?'頭目・'+f[1]+'王':f[1],st:mk(L,m,(n<6?.5+n*.06:.92)*(boss?1.14:1),Math.min(24,n*.2)+(boss?3:0)),sk:boss?[{n:'猛撲',e:4,t:'dmg',v:1.5}]:[]}}
-function trial(i){const h=Math.max(0,i-8);return{name:(i>=25?'混沌':i>=14?'仙劫':i>=9?'聖劫':'')+TRIALS[i%8],art:'giant',st:{...mk(10*(i+1),1.16+i*.37+h*TR[0],1.34,4+i*2.4),fd:h*TR[1],fr:Math.min(50,h*TR[2])},sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
+function trial(i){if(i>=TOP/10){const t=i-TOP/10,T=trialB(TOP/10-1),k=Math.sqrt(HT*1.24**t/power(T.st)),st={...T.st};KEYS.forEach(q=>st[q]=Math.round(st[q]*k*k));return{name:['巡天神將','雷部天君','火德星君','太陰仙子','鎮天石靈','九曜真君','混元道人','天道化身','天道本源'][Math.min(8,t)],art:t>=7?'king':'giant',st,sk:[{n:'天罰',e:4,t:'dmg',v:1.7}]}}return trialB(i)}
+const HT=7.5e7;
+function trialB(i){const h=Math.max(0,i-8);return{name:(i>=25?'混沌':i>=14?'仙劫':i>=9?'聖劫':'')+TRIALS[i%8],art:'giant',st:{...mk(10*(i+1),1.16+i*.37+h*TR[0],1.34,4+i*2.4),fd:h*TR[1],fr:Math.min(50,h*TR[2])},sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
 function tower(f){return{name:'塔靈・第'+f+'層',art:f%10===0?'giant':FOES[f%5][0],st:mk(3+f*1.1,1.05+f*.036,.95,Math.min(26,f*.3)),sk:[]}}
 const TR=[.12,1.5,1.2]; // 人仙境以後的劫難：品質倍率、最終增傷、最終減傷（每境）
 // 每砍一下 10 經驗。凡境每級 100；聖人境 500 起，之後每個境界再多約兩成半
-const need=lv=>{const t=Math.min(TIERS.length-1,Math.floor(((lv||1)-1)/10));return t<9?100:Math.round(5*1.24**(t-9))*100},HIT_XP=10;
+// ---- 飛升 ----
+// 340 級（無上境圓滿）後選擇：飛升進入九重天，每重十層；或留在人間。九重天每天能吸收的修為有上限
+const TOP=340,HVN='一二三四五六七八九',HMAX=TOP+90,heaven=lv=>Math.max(0,Math.min(8,Math.floor((lv-TOP-1)/10))),hNeed=lv=>Math.round(20*1.35**heaven(lv))*1000,xeCap=S=>Math.round(40*1.18**heaven(Math.max(TOP+1,S.lv)))*1000,ascReady=S=>S.lv>=TOP&&S.trial>=TOP/10&&!S.asc,ASC={pc:30,per:5,fd:10,fr:5,gift:{pearl:1000,dew:2000,grape:300,oil:80},stay:{pearl:300,dew:1500,ess:150}};
+const need=lv=>{if(lv>TOP)return hNeed(lv);const t=Math.min(TIERS.length-1,Math.floor(((lv||1)-1)/10));return t<9?100:Math.round(5*1.24**(t-9))*100},HIT_XP=10;
 const coinOf=it=>Math.round((8+it.l*1.1)*(1+it.q*.3));
 const vineCost=v=>Math.round(180*1.75**Math.min(v-1,13)*1.35**Math.max(0,v-14));
 const vineMin=v=>[0,1,4,12,30,60,120,200,300,420,540][v]||Math.min(1440,540+(v-10)*120);
 const petCost=l=>Math.round(8*1.12**l+l*3);
 const rideCost=n=>1+Math.floor(n/8);
 const churchLv=sum=>{let k=0,s=0;while(k<30&&s+2000*1.5**k<=sum)s+=2000*1.5**k++;return{k,cur:Math.round(sum-s),need:Math.round(2000*1.5**k)}};
-const capped=S=>S.lv%10===0&&S.trial<S.lv/10;
-function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}if(capped(S))S.xp=Math.min(S.xp,need(S.lv));return up}
-function tierName(lv){return realm(Math.floor((lv-1)/10))+'・'+NUM[(lv-1)%10]+'階'}
+const capped=S=>(S.lv%10===0&&S.trial<S.lv/10)||ascReady(S)||S.lv>=HMAX;
+function gain(S,xp){if(S.asc&&S.lv>=TOP&&xp>0){const d=S.day||(S.day={});xp=Math.max(0,Math.min(xp,xeCap(S)-(d.xe||0)));d.xe=(d.xe||0)+xp}S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}if(capped(S))S.xp=Math.min(S.xp,need(S.lv));return up}
+function tierName(lv){if(lv>TOP)return HVN[heaven(lv)]+'重天・'+NUM[(lv-1)%10]+'層';return realm(Math.floor((lv-1)/10))+'・'+NUM[(lv-1)%10]+'階'}
 // 回合戰鬥，回傳每一步供畫面播放。A、B 可帶 sk 技能
 function fight(A,B,o={}){
   const r=o.rng||Math.random,max=o.rounds||20,f=[A,B].map(a=>({...a,h:a.h0||a.hp,sh:a.sh0||0,sk:a.sk||[]})),log=[];let dealt=0,done=0;const stun=[0,0];
@@ -190,6 +196,6 @@ function rlMe(t,sk,b,hp){const o=rlSum(b),m={...t};KEYS.forEach(k=>m[k]=Math.max
 function rlFoe(t,f,b){const boss=f%5===0,o=rlSum(b),z=Math.max(0,f-10),d0=t.atk*t.atk/(t.atk+t.def*2)*(1+(t.fd||0)/100)*(1+((t.crit||0)*.5+(t.combo||0)*.7+(t.counter||0)*.3)/100),hp=d0*(2.3+f*.42+f*f*.03)*(1+z*z*.006)*(boss?1.5:1),q=t.hp*(.05+f*.0075+f*f*.00022)*(1+z*z*.004)*(1+(t.heal||0)*.02)*(boss?1.15:1)*(1+(o.foe||0)/100)/(1-Math.min(FCAP.fr||60,t.fr||0)/100),x=(q+Math.sqrt(q*q+8*t.def*q))/2,F=FOES[(f-1)%5],st={hp:Math.round(hp),atk:Math.round(x),def:Math.round(t.def*.9),spd:Math.round(t.spd*(.8+f*.02)),fd:0,fr:0};SK.forEach(k=>{st[k]=k==='heal'?0:Math.min(30,3+f*.5);st['r_'+k]=Math.min(45,(t[k]||0)*.35+f*.6)});return{boss,name:boss?['噬靈妖王','玄冥獸王','九幽魔君','焚骨天魔','混沌古神'][(f/5-1)%5]:F[1],art:boss?['giant','locustking'][(f/5)%2]:F[0],st,sk:boss?[{n:'妖力爆發',e:4,t:'dmg',v:1.6}]:[],land:Math.floor((f-1)/5)%8}}
 const rlGain=(f,b)=>{const boss=f%5===0;return{ess:Math.round((14+3*Math.min(f,15))*(boss?2.2:1)*(1+(rlSum(b).ess||0)/100)),sh:boss?Math.min(5,1+f/5):0}};
 const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pearl:120,dew:300},lose:{pearl:60,dew:200}};
-const api={IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
