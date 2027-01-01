@@ -28,5 +28,8 @@ window.ACCT={get why(){return why},email:()=>auth&&auth.currentUser&&auth.curren
  async link(){if(!on)return'fail';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const u=auth.currentUser;try{if(u&&u.isAnonymous){await u.linkWithPopup(p);await u.getIdToken(true).catch(()=>{});return'ok'}await auth.signInWithPopup(p);return'signed'}catch(e){why=String(e&&e.code||e);if(/credential-already-in-use|email-already-in-use/.test(why)&&e.credential){cred=e.credential;return'exists'}return/closed|cancelled/.test(why)?'closed':/blocked/.test(why)?'blocked':'fail'}},
  // 改用 Google 帳號原有的進度；那邊若沒有存檔，就把目前的進度帶過去
  async use(){try{const old=me&&me.uid;if(old){if(mine){await mine.onDisconnect().cancel().catch(()=>{});await mine.remove().catch(()=>{})}await base.ref('players/'+old).remove().catch(()=>{})}const u=(await auth.signInWithCredential(cred)).user,s=await base.ref('saves/'+u.uid).once('value');return{uid:u.uid,has:s.exists()}}catch(e){why=String(e&&e.code||e);return null}}};
+// 先把登入元件載好：手機瀏覽器只允許「按下的瞬間」開視窗，臨時載入會太慢而被擋
+window.ACCT.warm=async()=>{if(!on)return'off';try{const d=auth._delegate||auth,r=d._popupRedirectResolver;if(r&&r._initialize){await r._initialize(d);return'ready'}return'none'}catch(e){return String(e&&e.code||e)}};
+if(on)first.then(()=>setTimeout(()=>ACCT.warm(),1500)).catch(()=>{});
 window.claude={use:async n=>{if(!on)return null;try{await login();return{db,user,room}[n]||null}catch(e){console.warn('連線失敗',e&&e.code);return null}}};
 }
