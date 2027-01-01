@@ -87,6 +87,7 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur img{flex:none}.tabs button{position:relative}#gear .cell em{font-size:12.5px;right:3px;letter-spacing:-.2px}#nm{min-width:3.2em}#net{flex:none}
 #arb{position:absolute;right:10px;top:252px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#a8f0ff,#2a5fb0 62%,#122a5c);border:2px solid #ffe7a3;box-shadow:0 2px 8px #0008}#arb img{width:32px;height:32px;object-fit:contain;display:block;margin:0 auto -4px}#arb b{font-size:12px;line-height:14px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}.bf{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 11px;margin:8px 0;border-radius:12px;border:2px solid;background:#f7efd9}.bf img{width:46px;height:46px;object-fit:contain;flex:none}.bf b{display:block;font-size:17px}.bf span{font-size:14px;font-weight:700}.bf i{font-style:normal;font-size:12px;color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}.chs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}.chs span{font-size:12px;font-weight:700;color:#fff;border-radius:7px;padding:2px 7px}.ars{display:flex;gap:6px;margin-bottom:8px}.ars button{flex:1;min-width:0;border-radius:11px;border:2px solid #cdb283;background:#ecd9b4;padding:4px 0}.ars button.sel{border-color:#b0352c;background:#ffe9a8}.ars button.no img{filter:grayscale(1) brightness(.6);opacity:.6}.ars img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto}.ars small{font-size:11px;font-weight:700;display:block;line-height:14px;position:relative}.stz{color:#e0921a;letter-spacing:2px;font-size:20px}.stz s{color:#c9b98f;text-decoration:none}
 .fa[data-a]{cursor:pointer}.fa[data-a]:active{filter:brightness(1.2)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.cmp th{text-align:left;font-weight:500;white-space:nowrap}.cmp td{text-align:right;font-weight:700;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}.cmp tr{border-bottom:1px solid #d9c79a}.cmp th,.cmp td{padding:5px 2px}.cmp tr:first-child td{font-size:13px;color:#1f5f70}.cmp td span{font-weight:900}
 </style></head><body>
 <div id="app">
  <div id="stage"><canvas id="c" aria-label="浮空仙島與仙藤的 3D 場景"></canvas>
@@ -110,14 +111,14 @@ function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagNam
 function go(){clearTimeout(t);t=setTimeout(fit,120)}fit();addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('pageshow',go);if(vv)vv.addEventListener('resize',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
-<script src="post.js?v=37"></script>
+<script src="post.js?v=38"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=37"></script>
-<script src="net.js?v=37"></script>
-<script src="core.js?v=37"></script>
-<script src="models.js?v=37"></script>
-<script src="sfx.js?v=37"></script><script src="scene.js?v=37"></script>
-<script src="bots.js?v=37"></script><script src="botchat.js?v=37"></script><script src="game.js?v=37"></script>
+<script src="config.js?v=38"></script>
+<script src="net.js?v=38"></script>
+<script src="core.js?v=38"></script>
+<script src="models.js?v=38"></script>
+<script src="sfx.js?v=38"></script><script src="scene.js?v=38"></script>
+<script src="bots.js?v=38"></script><script src="botchat.js?v=38"></script><script src="game.js?v=38"></script>
 </body></html>
