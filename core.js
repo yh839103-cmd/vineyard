@@ -40,7 +40,7 @@ const base=L=>({hp:200+L*45,atk:30+L*6,def:5+L*1.6,spd:6+L});
 const itemP=(L,m)=>(8+L*2.2)*(1+L*.015)*m;
 const fromP=p=>({hp:p*4,atk:p*.6,def:p*.18,spd:p*.12});
 // 師徒贈寶：裝備強度、依品質等級估計的強度、把等級降到徒弟用得上
-const gv=it=>(it.hp/4+it.atk/.6+it.def/.18+it.spd/.12)/4,gq=(q,l)=>itemP(l,Q[q][2]),gmax=it=>{const m=fromP(itemP(it.l,Q[it.q][2])*1.4);KEYS.forEach(k=>it[k]=Math.min(it[k],Math.ceil(m[k])+1));return it},fitLv=(it,L)=>{const o={...it,x:{...it.x}};if(it.l>L){const f=itemP(L,1)/itemP(it.l,1);o.l=L;KEYS.forEach(k=>o[k]=Math.max(1,Math.round(it[k]*f)))}return o},MENTOR={fee:100,max:3,out:3,up:3,days:3};
+const gv=it=>(it.hp/4+it.atk/.6+it.def/.18+it.spd/.12)/4,gq=(q,l)=>itemP(l,Q[q][2]),gmax=it=>{const m=fromP(itemP(it.l,Q[it.q][2])*1.4);KEYS.forEach(k=>it[k]=Math.min(it[k],Math.ceil(m[k])+1));return it},fitLv=(it,L)=>{const o={...it,x:{...it.x}};if(it.l>L){const f=itemP(L,1)/itemP(it.l,1);o.l=L;KEYS.forEach(k=>o[k]=Math.max(1,Math.round(it[k]*f)))}return o},MENTOR={fee:100,bot:3,botFee:3,max:3,out:3,up:3,days:3};
 function odds(v){const c=(v-1)*.3,w=Q.map((_,q)=>q>=QM||q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b)||1,hi=ascN&&v>=20?[.03+ascN*.01,.003+ascN*.0022]:[0,0],k=1-hi[0]-hi[1];return w.map((x,q)=>q===QM?hi[0]:q===QM+1?hi[1]:x/s*k)}
 function roll(L,v,r=Math.random){
   let x=r(),q=0;const o=odds(v);while(q<Q.length-1&&(x-=o[q])>0)q++;while(q>0&&!o[q])q--;
