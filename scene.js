@@ -17,7 +17,7 @@ const face=(key,L)=>pic('f_'+key,()=>{const h=hero(L).userData.head;h.position.s
 function donePics(){if(tr){tr.dispose();tr.forceContextLoss&&tr.forceContextLoss();tr=null}}
 
 let res=1,fr=0,slow=0,part=null,pool=null;
-let R,scene,cam,sun,cvs,ok=false,mode='home',home,arena,vineG,heroG,petG,churchG,friendG,motes,petals,ring,chopT=-1,chopSp=2.9,chopCb,orbit=0,orbitTo=0,shake=0,W=1,H=1,still=false,skyH,skyB=null,clouds=[],isles=[],comp=null,bloom,fin,quality=1,fpsA=[],locked=false,lootG=null,chopO={c:'#9dffd8',n:1},ringN=0;
+let R,scene,cam,sun,cvs,ok=false,mode='home',home,arena,vineG,heroG,petG,artG,churchG,friendG,motes,petals,ring,chopT=-1,chopSp=2.9,chopCb,orbit=0,orbitTo=0,shake=0,W=1,H=1,still=false,skyH,skyB=null,clouds=[],isles=[],comp=null,bloom,fin,quality=1,fpsA=[],locked=false,lootG=null,chopO={c:'#9dffd8',n:1},ringN=0;
 const ringC=lin('#7fe8ff');
 const vineLvl={v:0};let sd=7;const R3=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const sprite=(tx,c,o,add)=>new T.Sprite(new T.SpriteMaterial({map:tx,color:lin(c),transparent:true,opacity:o,depthWrite:false,fog:false,blending:add?T.AdditiveBlending:T.NormalBlending}));
@@ -105,6 +105,7 @@ init(c){cvs=c;try{const sv=localStorage.getItem('vineQ');if(sv!=null){quality=+s
   requestAnimationFrame(loop)}catch(e){console.warn(e);ok=false}return ok},
 size(){if(!R)return;const b=cvs.parentElement;W=Math.max(10,b.clientWidth);H=Math.max(10,b.clientHeight);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(part)part.material.uniforms.k.value=H*res/(2*Math.tan(.279))},
 hero(i,k){if(!ok)return;heroG=swap(heroG,dress(i,k,1),[-.95,0,1.75],[0,.62,0],1.14)},
+art(k,st){if(!ok)return;if(!MODELS[k]){if(artG){home.remove(artG);MD.unbake(artG);artG=null}return}const q=MD.bake(MODELS[k]())||MODELS[k](),w=new T.Group();w.add(q);if(st>=3){const a=MD.aura(['a3','a2','a1'][Math.min(2,st-3)]);if(a){a.scale.set(.72,.5,.72);a.position.y=-.62;w.add(a)}}w.traverse(x=>x.castShadow=false);artG=swap(artG,w,[1.22,1.32,1.7],[0,0,0],.66)},
 pet(id){if(!ok)return;petG=swap(petG,MD.live(MODELS[id]?MODELS[id]():MODELS.lamb()),[-2.35,0,2],[0,.5,0],.95)},
 prepVine(v){if(!ok||nextV&&nextV.v===v&&nextV.q===quality)return;if(nextV)MD.unbake(nextV.g);sd=7;nextV={v,q:quality,g:buildVine(v)}},
 vine(v){if(!ok||vineLvl.v===v)return;vineLvl.v=v;let g;if(nextV&&nextV.v===v&&nextV.q===quality)g=nextV.g;else{sd=7;g=buildVine(v)}nextV=null;vineG=swap(vineG,g,[1.05,0,.35],0,1)},
@@ -167,7 +168,7 @@ let raf=0;function loop(ts){if(paused)return;raf=requestAnimationFrame(loop);if(
         if(p>=1){chopT=-1;u.aR.rotation.x=-.8;u.body.rotation.x=0;heroG.rotation.y=.62;heroG.position.y=heroG.userData.by||0;swung=true}if(heroG.userData.au)spin(heroG.userData.au,t);if(heroG.userData.by&&chopT<0)heroG.position.y=heroG.userData.by+Math.sin(t*1.8)*.04}}
     if(lootG){const u=lootG.userData;u.t+=dt*1.5;const p=Math.min(1,u.t*1.8);lootG.position.set(1.05-.8*p,3-1.75*p*p+Math.sin(p*3.14)*.5,1+1.1*p);u.o.rotation.y=u.t*5;if(u.t>1.35){lootG.visible=false;lootG=null}}
     if(vineG){shake*=.9;if(!hold){swV-=(sw*190+swV*9)*dt;sw+=swV*dt;sq*=Math.exp(-dt*13)}vineG.rotation.z=Math.sin(ts*.04)*.012*shake-sw*.055;vineG.rotation.x=-sw*.018;vineG.scale.set(1+sq*.045,1-sq*.05,1+sq*.045);const f=vineG.userData.fol;f.rotation.z=Math.sin(t*.8)*.01;for(let i=0;i<10;i++){const b=vineG.userData['b'+i];if(b){b.rotation.z=Math.sin(t*1.4+i)*.09+Math.sin(ts*.03+i)*.2*shake}}}
-    if(petG)alive(petG,t,0);friendG.children.forEach(h=>{h.userData.body.scale.y=1+Math.sin(t*2+h.userData.ph)*.012;h.userData.aL.rotation.z=-.45-Math.max(0,Math.sin(t*.9+h.userData.ph))*.6});
+    if(petG)alive(petG,t,0);if(artG){artG.position.y=1.32+Math.sin(t*1.6)*.08;artG.rotation.y=Math.sin(t*.7)*.7}friendG.children.forEach(h=>{h.userData.body.scale.y=1+Math.sin(t*2+h.userData.ph)*.012;h.userData.aL.rotation.z=-.45-Math.max(0,Math.sin(t*.9+h.userData.ph))*.6});
     stepFx(dt);stepChips(dt);
     motes.rotation.y=t*.03;motes.position.y=Math.sin(t*.4)*.2;const o=loop.o||(loop.o=new T.Object3D());petals.userData.p.forEach((p,i)=>{p[1]-=p[4]*dt;p[0]+=dt*(.25+.3*Math.sin(t+p[3]));if(p[1]<0){p[1]=5.6;p[0]=(Math.random()-.6)*9}o.position.set(p[0],p[1],p[2]);o.rotation.set(t+p[3],t*.7+p[3],p[3]);o.updateMatrix();petals.setMatrixAt(i,o.matrix)});petals.instanceMatrix.needsUpdate=true;
   }else if(mode==='raid')stepRaid(dt,t,ts,raw);else if(arena){sun.position.set(85,8,7);sun.target.position.set(90,0,0);const n=W/H,d=n<1.05?9.4/Math.max(.72,n):9;cam.position.set(90+Math.sin(orbit+Math.sin(t*.3)*.08)*d+(Math.random()-.5)*.1*shake,2.7+.2*shake*Math.sin(ts*.05),Math.cos(orbit)*d);cam.lookAt(90,1.15,0);shake*=.86;arena.ring.rotation.z=t*.25;
