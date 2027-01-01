@@ -98,12 +98,12 @@ setQuality(q){quality=q;locked=true;try{localStorage.setItem('vineQ',q)}catch(e)
 init(c){cvs=c;try{const sv=localStorage.getItem('vineQ');if(sv!=null){quality=+sv;locked=true}}catch(e){}try{
   R=new T.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance',stencil:false});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   scene=new T.Scene();scene.environment=envOf(R);scene.fog=new T.Fog(lin('#cfe4e2'),15,46);cam=new T.PerspectiveCamera(32,1,.1,120);sun=lights(scene,true);buildHome();ok=true;
-  still=matchMedia('(prefers-reduced-motion:reduce)').matches;applyQ();let rz=0;const fit=()=>{rz=0;const b=c.parentElement.getBoundingClientRect();if(Math.abs(b.width-W)<2&&Math.abs(b.height-H)<2)return;API.size();if(comp)comp.setSize(W,H);if(!paused)comp&&quality>1?comp.render(0):R.render(scene,cam)};
+  still=matchMedia('(prefers-reduced-motion:reduce)').matches;applyQ();let rz=0;const fit=()=>{rz=0;const b=c.parentElement;if(Math.abs(b.clientWidth-W)<2&&Math.abs(b.clientHeight-H)<2)return;API.size();if(comp)comp.setSize(W,H);if(!paused)comp&&quality>1?comp.render(0):R.render(scene,cam)};
   // 網址列或鍵盤伸縮時等它停下來再調整，期間由瀏覽器縮放
   new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,document.activeElement&&/INPUT/.test(document.activeElement.tagName)?900:180)}).observe(c.parentElement);
   let dn=null;c.addEventListener('pointerdown',e=>{dn=[e.clientX,orbitTo];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(dn)orbitTo=Math.max(-.7,Math.min(.7,dn[1]-(e.clientX-dn[0])*.006))});['pointerup','pointercancel'].forEach(k=>c.addEventListener(k,()=>dn=null));
   requestAnimationFrame(loop)}catch(e){console.warn(e);ok=false}return ok},
-size(){if(!R)return;const b=cvs.parentElement.getBoundingClientRect();W=Math.max(10,b.width);H=Math.max(10,b.height);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(part)part.material.uniforms.k.value=H*res/(2*Math.tan(.279))},
+size(){if(!R)return;const b=cvs.parentElement;W=Math.max(10,b.clientWidth);H=Math.max(10,b.clientHeight);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(part)part.material.uniforms.k.value=H*res/(2*Math.tan(.279))},
 hero(i,k){if(!ok)return;heroG=swap(heroG,dress(i,k,1),[-.95,0,1.75],[0,.62,0],1.14)},
 pet(id){if(!ok)return;petG=swap(petG,MD.live(MODELS[id]?MODELS[id]():MODELS.lamb()),[-2.35,0,2],[0,.5,0],.95)},
 prepVine(v){if(!ok||nextV&&nextV.v===v&&nextV.q===quality)return;if(nextV)MD.unbake(nextV.g);sd=7;nextV={v,q:quality,g:buildVine(v)}},
