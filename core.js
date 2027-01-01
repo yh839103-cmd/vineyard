@@ -1,22 +1,22 @@
 // 純規則與數值（不碰畫面），node 也能載入測試
 (function(g){
-const SLOTS=[['helmet','救恩頭盔'],['breast','公義護心鏡'],['belt','真理腰帶'],['shoes','平安福音鞋'],['shield','信德盾牌'],['sword','聖靈寶劍'],['staff','牧人杖'],['cloak','彩衣披風'],['lamp','橄欖油燈'],['harp','十弦琴'],['cross','十架項鍊'],['scroll','羊皮經卷']];
+const SLOTS=[['helmet','束髮玉冠'],['breast','護心寶甲'],['belt','靈玉腰帶'],['shoes','踏雲靴'],['shield','玄龜盾'],['sword','青鋒飛劍'],['staff','銀絲拂塵'],['cloak','流雲道袍'],['lamp','琉璃魂燈'],['harp','七弦古琴'],['cross','雙魚玉佩'],['scroll','五行符籙']];
 // 品質：名稱、顏色、數值倍率
-const Q=[['樸素','#8b8379',1],['精良','#4c9a58',1.22],['喜樂','#3a82c6',1.5],['恩典','#8c58cc',1.85],['榮光','#dd8527',2.3],['聖潔','#cc3b4d',2.9],['天國','#d9b52e',3.7],['永恆','#35b7b4',4.8]];
-const SEC=[['crit','暴擊','攻擊有機率造成高額傷害'],['combo','連擊','攻擊後有機率再攻擊一次'],['dodge','閃避','有機率完全避開攻擊'],['counter','反擊','被攻擊時有機率還手'],['heal','恢復','把造成的傷害一部分轉為血量'],['stun','震懾','攻擊有機率讓對方停一回合']];
+const Q=[['凡器','#8b8f98',1],['良器','#4f9f63',1.22],['靈器','#3a86d0',1.5],['寶器','#9159d6',1.85],['玄器','#e08a2a',2.3],['地器','#d23f4c',2.9],['天器','#dcb52a',3.7],['神器','#25bdb6',4.8]];
+const SEC=[['crit','暴擊','攻擊有機率造成高額傷害'],['combo','連擊','攻擊後有機率再攻擊一次'],['dodge','閃避','有機率完全避開攻擊'],['counter','反擊','被攻擊時有機率還手'],['heal','吸血','把造成的傷害一部分轉為血量'],['stun','擊暈','攻擊有機率讓對方停一回合']];
 const SK=SEC.map(s=>s[0]),KEYS=['hp','atk','def','spd'],KN={hp:'血量',atk:'攻擊',def:'防禦',spd:'敏捷'};
 SEC.forEach(s=>{KN[s[0]]=s[1];KN['r_'+s[0]]='抗'+s[1]});
-const FRUIT=[['仁愛','hp',2],['喜樂','crit',1],['和平','def',2],['忍耐','counter',1],['恩慈','heal',.6],['良善','atk',2],['信實','combo',1],['溫柔','dodge',.8],['節制','spd',2]];
+const FRUIT=[['木','hp',2],['火','crit',1],['土','def',2],['雷','counter',1],['水','heal',.6],['金','atk',2],['光','combo',1],['冰','dodge',.8],['風','spd',2]];
 // 動物同伴：名稱、解鎖關卡、主加成、副屬性、技能名
-const PETS={lamb:['小羊','1','hp','heal','羊毛護身'],dove:['鴿子',10,'spd','dodge','橄欖枝'],donkey:['驢駒',20,'def','counter','後腿一踢'],fish:['大魚',35,'hp','stun','吞浪'],camel:['駱駝',50,'def','combo','沙塵衝撞'],lion:['獅子',80,'atk','crit','猶大怒吼']};
-// 信心偉人：名稱、稀有度、技能、每幾回合、種類、數值、收藏加成
-const HEROES={david:['大衛',2,'甩石機弦',4,'dmg',1.6,'atk'],esther:['以斯帖',2,'挺身而出',5,'shield',.14,'def'],moses:['摩西',3,'分開紅海',6,'dmg',2.6,'atk'],daniel:['但以理',1,'封住獅口',6,'stun',1,'spd'],deborah:['底波拉',1,'棕樹下號召',4,'dmg',1.3,'atk'],joseph:['約瑟',2,'七年儲糧',5,'heal',.12,'hp'],ruth:['路得',0,'拾穗',5,'heal',.08,'hp'],samson:['參孫',3,'推倒柱子',7,'dmg',3.2,'atk'],peter:['彼得',0,'撒網',5,'dmg',1.4,'hp'],mary:['馬利亞',1,'尊主為大',6,'heal',.13,'def'],noah:['挪亞',1,'方舟庇護',6,'shield',.16,'hp'],paul:['保羅',0,'書信勸勉',6,'stun',1,'spd']};
-const RIDES=['小木車','驢車','漁船','戰車','方舟','火焰車'];
-const TIERS=['種子','發芽','幼苗','抽枝','長葉','開花','結果','豐收','滿園'],NUM='一二三四五六七八九十';
-const FOES=[['fox','偷葡萄的狐狸'],['crow','啄果烏鴉'],['worm','蛀藤蟲'],['locust','蝗蟲兵'],['thorn','荊棘怪']];
-const LANDS=['葡萄園外圍','橄欖山坡','約旦河畔','曠野邊緣','鹽海荒灘','香柏樹林','黑門雪嶺','古城牆下'];
-const TRIALS=['疑慮石像','懶惰石像','貪心石像','嫉妒石像','憤怒石像','驕傲巨人','恐懼巨人','絕望巨人'];
-const RES={dew:'露水',coin:'銀幣',pearl:'珍珠',grape:'葡萄',oil:'橄欖油',invite:'邀請函'};
+const PETS={lamb:['月兔','1','hp','heal','月華一躍'],dove:['仙鶴',10,'spd','dodge','鶴羽紛飛'],donkey:['靈鹿',20,'def','counter','靈角衝撞'],fish:['錦鯉',35,'hp','stun','躍浪'],camel:['玄龜',50,'def','combo','山岳壓頂'],lion:['麒麟',80,'atk','crit','麒麟真火']};
+// 仙友：名稱、稀有度、技能、每幾回合、種類、數值、收藏加成（代碼沿用舊版，存檔才接得上）
+const HEROES={david:['陸青鋒',2,'御劍訣',4,'dmg',1.6,'atk'],esther:['蘇晚棠',2,'玉屏護體',5,'shield',.14,'def'],moses:['玄滄真人',3,'斷海訣',6,'dmg',2.6,'atk'],daniel:['聞人靜',1,'鎮魂鈴',6,'stun',1,'spd'],deborah:['葉紅綃',1,'飛花令',4,'dmg',1.3,'atk'],joseph:['藥無塵',2,'回春丹',5,'heal',.12,'hp'],ruth:['阿禾',0,'甘霖術',5,'heal',.08,'hp'],samson:['岳撼山',3,'崩山拳',7,'dmg',3.2,'atk'],peter:['漁九',0,'天羅網',5,'dmg',1.4,'hp'],mary:['白芷',1,'素心咒',6,'heal',.13,'def'],noah:['龜蒙老人',1,'玄甲陣',6,'shield',.16,'hp'],paul:['墨書生',0,'定身符',6,'stun',1,'spd']};
+const RIDES=['紙鶴','酒葫蘆','飛劍','玉如意','仙舟','赤焰輪'];
+const TIERS=['練氣','築基','金丹','元嬰','化神','煉虛','合體','大乘','真仙'];
+const FOES=[['fox','偷果妖狐'],['crow','赤目烏鴉'],['worm','蛀藤妖蟲'],['locust','蝗蟲妖兵'],['thorn','荊棘精']];
+const LANDS=['山門外圍','青竹坡','落星河畔','赤沙荒原','鏡海灘','古木林','寒霜嶺','隕仙古城'];
+const TRIALS=['鎮山石靈','寒潭石靈','赤炎石靈','天雷石靈','心魔石靈','虛空石靈','萬劫石靈','天道石靈'];
+const RES={dew:'靈露',coin:'靈石',pearl:'仙玉',grape:'仙果',oil:'玄鐵',invite:'招賢令'};
 // 葡萄樹升級後，砍樹會額外掉的道具：等級、道具、機率、數量
 const DROPS=[[2,'grape',.22,3],[3,'oil',.12,1],[5,'pearl',.06,2],[7,'invite',.03,1]];
 const rnd=(a,b,r=Math.random)=>a+(b-a)*r();
@@ -52,9 +52,9 @@ function skills(S){const o=[],pl=S.pets[S.pet];if(pl)o.push({n:PETS[S.pet][4],e:
 const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||0)*.6);return Math.round((t.hp*.25+t.atk*2+t.def*4+t.spd*3)*(1+m*.005))};
 function mk(L,m,k,x){const b=base(L),f=fromP(itemP(L,m)*12),t={};KEYS.forEach(q=>t[q]=Math.round((b[q]+f[q])*k));SK.forEach(q=>{t[q]=q==='heal'?0:Math.min(35,3+x*(q==='stun'||q==='dodge'?.5:1));t['r_'+q]=Math.min(30,x*.7)});return t}
 function stage(n){const boss=n%10===0,L=1+n*.8,m=1+n*.026,f=FOES[Math.floor((n-1)/2)%5];
-  return{n,ch:Math.ceil(n/10),no:(n-1)%10+1,boss,land:LANDS[Math.floor((n-1)/10)%8],art:f[0],name:boss?'頭目・巨大'+f[1].replace('偷葡萄的',''):f[1],st:mk(L,m,(n<6?.5+n*.06:.92)*(boss?1.14:1),Math.min(24,n*.2)+(boss?3:0)),sk:boss?[{n:'猛撲',e:4,t:'dmg',v:1.5}]:[]}}
+  return{n,ch:Math.ceil(n/10),no:(n-1)%10+1,boss,land:LANDS[Math.floor((n-1)/10)%8],art:f[0],name:boss?'頭目・'+f[1]+'王':f[1],st:mk(L,m,(n<6?.5+n*.06:.92)*(boss?1.14:1),Math.min(24,n*.2)+(boss?3:0)),sk:boss?[{n:'猛撲',e:4,t:'dmg',v:1.5}]:[]}}
 function trial(i){return{name:TRIALS[i%8],art:'giant',st:mk(10*(i+1),1.16+i*.33,1.26,4+i*2.4),sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
-function tower(f){return{name:'鐘樓守衛・第'+f+'層',art:f%10===0?'giant':FOES[f%5][0],st:mk(3+f*1.1,1.05+f*.036,.95,Math.min(26,f*.3)),sk:[]}}
+function tower(f){return{name:'塔靈・第'+f+'層',art:f%10===0?'giant':FOES[f%5][0],st:mk(3+f*1.1,1.05+f*.036,.95,Math.min(26,f*.3)),sk:[]}}
 const need=L=>Math.round((5+L)*(5+L*1.1));
 const xpOf=it=>5+it.l;
 const coinOf=it=>Math.round((8+it.l*1.1)*(1+it.q*.3));
@@ -65,7 +65,7 @@ const rideCost=n=>1+Math.floor(n/8);
 const churchLv=sum=>{let k=0,s=0;while(k<30&&s+2000*1.5**k<=sum)s+=2000*1.5**k++;return{k,cur:Math.round(sum-s),need:Math.round(2000*1.5**k)}};
 const capped=S=>S.lv%10===0&&S.trial<S.lv/10;
 function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}return up}
-function tierName(lv){const i=Math.floor((lv-1)/10);return TIERS[Math.min(i,8)]+'期・'+NUM[(lv-1)%10]+'階'}
+function tierName(lv){return TIERS[Math.min(Math.floor((lv-1)/10),8)]+'期'}
 // 回合戰鬥，回傳每一步供畫面播放。A、B 可帶 sk 技能
 function fight(A,B,o={}){
   const r=o.rng||Math.random,max=o.rounds||20,f=[A,B].map(a=>({...a,h:a.hp,sh:0,sk:a.sk||[]})),log=[];let dealt=0,done=0;const stun=[0,0];
@@ -89,11 +89,15 @@ function fight(A,B,o={}){
     for(const s of f[i].sk)if(!done&&(n+1)%s.e===0)cast(i,s);if(done)break;
     if(stun[i]){stun[i]=0;log.push({i,k:'stun',h:snap()});continue}hit(i)}
   return{win:f[1].h<=0,log,dealt,rounds:n}}
+// 商店：代碼、內容、幣別、價格（依等級）、每日次數
+const SHOP=[['free','dew',60,'',()=>0,1],['c1','dew',50,'coin',l=>260+l*18,4],['c2','grape',20,'coin',l=>200+l*14,4],['c3','oil',5,'coin',l=>320+l*20,3],['c4','invite',1,'coin',l=>1200+l*40,2],['p1','dew',100,'pearl',()=>18,6],['p2','grape',50,'pearl',()=>15,5],['p3','oil',10,'pearl',()=>16,5],['p4','invite',1,'pearl',()=>24,8],['p5','coin',l=>600+l*45,'pearl',()=>15,5],['box','box',1,'pearl',()=>45,3]];
+function box(L,v,r=Math.random){let it;do it=roll(L,v,r);while(0);if(it.q<4){const q=r()<.12?5:4,k=Q[q][2]/Q[it.q][2];KEYS.forEach(x=>it[x]=Math.round(it[x]*k));it.q=q;it.x={};it.x[SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.55).toFixed(1);it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1)}return it}
+const PEARL_MS=12e4; // 1 仙玉縮短 2 分鐘
 const bossNeed=k=>Math.round(5000*1.8**(k-1));
 function bossTier(sum){let k=0,s=0;while(k<12&&s+bossNeed(k+1)<=sum)s+=bossNeed(++k);return{k,cur:Math.round(sum-s),need:bossNeed(k+1)}}
 function plot(lv,r=Math.random){const t=['dew','coin','grape','oil','pearl','invite'],w=[30,26,22,12,8,2];let x=r()*100,i=0;while(i<5&&(x-=w[i])>0)i++;
   const l=1+Math.floor(r()*r()*4),a={dew:22,coin:60+lv*8,grape:14,oil:3,pearl:8,invite:1}[t[i]];return{r:t[i],l,n:Math.round(a*(t[i]==='invite'?1:l)),min:8*l+(t[i]==='invite'?40:0),end:0}}
 function fresh(name,look){return{v:2,t:Date.now(),name,look,lv:1,xp:0,dew:200,dewT:Date.now(),coin:100,pearl:60,grape:20,oil:5,invite:1,vine:1,vineEnd:0,helped:[],ride:0,fruits:Array(9).fill(0),pts:0,trial:0,gear:{},pend:null,pets:{lamb:1},pet:'lamb',heroes:{},shard:{},team:[],stage:1,tower:1,score:1000,give:0,plots:[],day:{},sign:{n:0,last:''},quest:0,qbase:0,chops:0,auto:{q:3,up:true,attr:''},gifts:{},help:{},msgs:[]}}
-const api={SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,xpOf,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,xpOf,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
