@@ -64,7 +64,7 @@ const VQ=[10,8,6,7,6,8,7,6,10,6];
 // 坐騎裝具
 const TACK=[['鞍','hp'],['韁','atk'],['甲','def'],['蹬','spd']],tackCost=l=>({oil:1+Math.floor(l/8),coin:120+l*70}),tackSet=S=>Math.floor(Math.min(...(S.rg||[0,0,0,0]))/10);
 // 限定稱號與外觀：名稱、顏色或種類、加成
-const TITLES={t4:['人間至尊','#c99a1e',{atk:10,hp:10}],t1:['弒仙者','#ff6a3a',{atk:8,fd:5}],t2:['逆仙者','#b98aff',{hp:6,fd:3}],t3:['誅王先鋒','#3fc2ae',{def:5,fr:1}]};
+const TITLES={t5:['天下第一','#d43a3a',{atk:8,hp:8,fd:3,fr:3}],t4:['人間至尊','#c99a1e',{atk:10,hp:10}],t1:['弒仙者','#ff6a3a',{atk:8,fd:5}],t2:['逆仙者','#b98aff',{hp:6,fd:3}],t3:['誅王先鋒','#3fc2ae',{def:5,fr:1}]};
 const OUTFIT={w1:['弒仙神斧','w',0,'圍剿仙王第一名'],w2:['霜天戰斧','w',60],a1:['焚天光環','a',45],a2:['霜月光環','a',45],a3:['幻紫光環','a',45],m1:['九霄雲輦','m',90]};
 const raidB=p=>Math.round(120*Math.pow(Math.max(100,p),.55)),RGOAL=[500,1000,1600];
 const raidPrize=(rank,goals)=>{const o={xt:10+goals*5,pearl:100+goals*60,cz:100,dew:300+goals*150},x={};if(rank===1){o.xt+=40;o.pearl+=800;o.invite=10;x.tl='t1';x.so='w1';x.gear=1}else if(rank<=3){o.xt+=20;o.pearl+=400;o.invite=5;x.tl='t2';x.gear=0}else if(rank<=10){o.xt+=10;o.pearl+=200;o.invite=2}return{it:o,...x}};
@@ -203,6 +203,8 @@ const rlGain=(f,b)=>{const boss=f%5===0;return{ess:Math.round((14+3*Math.min(f,1
 const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pearl:120,dew:300},lose:{pearl:60,dew:200}};
 // 飛升淬鍊：品質升一階，四維照品質倍率放大，特殊屬性也跟著變強
 function upQ(it){const q=Math.min(Q.length-1,it.q+1);if(q===it.q)return it;const k=Q[q][2]/Q[it.q][2],o={...it,q,x:{}};KEYS.forEach(x=>o[x]=Math.round(it[x]*k));for(const x in it.x)o.x[x]=+Math.min(999,it.x[x]*(q+1)/(it.q+1)).toFixed(1);return o}
-const api={FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+// 比武大會獎勵：冠軍、亞軍、4 強、8 強…128 強
+const CUPZ=[['冠軍',{pearl:2000,dew:3000,xt:50}],['亞軍',{pearl:1200,dew:2000,xt:30}],['4 強',{pearl:800,dew:1500,xt:20}],['8 強',{pearl:500,dew:1000,xt:15}],['16 強',{pearl:350,dew:800,xt:10}],['32 強',{pearl:250,dew:600}],['64 強',{pearl:180,dew:400}],['128 強',{pearl:120,dew:300}]];
+const api={CUPZ,FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);

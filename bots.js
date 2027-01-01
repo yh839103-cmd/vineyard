@@ -3,6 +3,8 @@
 (function(g){
 const C=g.C||(typeof require!=='undefined'?require('./core.js'):null);
 const H=36e5,DAY=864e5;let T0=1798809300000,N=0,RATE=1;
+// 加速期：a 到 e 這段時間，道友的時鐘快 k 倍（進來、換裝備、成長都一起變快），之後恢復正常，數值是連續的
+let BA=9e15,BE=9e15,BK=1,BU=0;const W=t=>t<=BA?t:t<BE?BA+(t-BA)*BK:t+(BE-BA)*(BK-1),WI=w=>w<=BA?w:w<BA+(BE-BA)*BK?BA+(w-BA)/BK:w-(BE-BA)*(BK-1),J=b=>WI(T0+b.join);
 const rng=s=>{let a=0;s=String(s);for(let i=0;i<s.length;i++)a=Math.imul(a^s.charCodeAt(i),2654435761)+i|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const NAMES='雲中歌,阿凱不累,青衫客,小籠包,墨染,夜貓子,風小七,老王賣藤,月下獨酌,檸檬塔,九歌,無名小卒,糯米糰,劍來,喵仙人,半糖去冰,莫問歸期,阿寶,霜降,鹹魚翻身,蘇打綠茶,凌霄,珍奶少女,山海,阿德,白露,閒雲野鶴,吃貨一枚,長安,豆花,拂曉,大頭菜,南風,小確幸,滄海一粟,皮蛋,扶搖,熬夜冠軍,知秋,阿肥,聽雨,飯糰,北冥,搖搖晃晃,清歡,麻糬,歸塵,一劍封喉,芋圓,落雪,隔壁老李,星河,泡麵加蛋,問天,小滿足,竹影,佛系修仙,燈火,胖虎子,驚鴻,上班摸魚,如夢,地瓜球,太虛,阿明仔,素心,雞排妹夫,孤舟,軟糖,破曉,不想上班,流螢,黑糖,逍遙遊,小辣椒,晚風,發財樹,蒼梧,布丁狗弟,御風,早睡早起,浮生,阿水師,琉璃,燒仙草,七夜,包子鋪,洛川,哈密瓜,斬月,慢慢來,雲煙,蛋餅,忘川,肉圓,初見,鐵板麵,長歌行,餅乾屑,天涯'.split(',');
 // 個性：名稱、勤奮度、健談度、成長偏好（等級、裝備、靈寵坐騎、靈根、法寶）
@@ -16,14 +18,18 @@ let ord={};
 function setOrders(list){const o={};list.forEach(p=>{for(const k in p.bo||{}){const b=p.bo[k];if(!base[k])continue;if(!o[k]||b.t<o[k].t||(b.t===o[k].t&&p.id<o[k].by))o[k]={...b,by:p.id,byName:p.name,g:b.g&&p.g&&p.g[0]!=='main'?p.g:null}}});const s=JSON.stringify(o);if(s!==setOrders.s){setOrders.s=s;ord=o;cache={};stamp++}}
 // 自己找宗門：只挑真人掌門的宗門，每宗最多 10 位；被逐出或掌門關閉就不進去
 let gls=[];
-function setGuilds(list){const o={};list.forEach(p=>{if(!p.g||p.g[0]==='main')return;const q=o[p.g[0]]||(o[p.g[0]]={id:p.g[0],hu:0,t:9e15,L:null});q.hu++;if(p.g[3]>0)q.t=Math.min(q.t,p.g[3]);if(p.gl&&p.gl.id===p.g[0]&&(!q.L||p.gl.t>q.L.t))q.L=p.gl});const a=Object.values(o).filter(q=>q.L&&!q.L.nb).map(q=>({id:q.id,hu:q.hu,t:Math.min(q.t,q.L.t||9e15),n:q.L.n,e:q.L.e,k:Object.keys(q.L.k||{}).filter(x=>/^bot/.test(x))})).sort((x,y)=>x.id<y.id?-1:1),s=JSON.stringify(a);if(s!==setGuilds.s){setGuilds.s=s;gls=a;cache={};stamp++}}
-let agm={};function autoG(t){const key=t+'|'+stamp;if(agm[key])return agm[key];if(Object.keys(agm).length>300)agm={};const out={},by={};for(const b of base){if(b.i>=N||!joined(b,t)||(ord[b.i]&&ord[b.i].g)||rng('gw'+b.i)()>(b.ty===1?.45:.78))continue;let best=null,bs=-1;for(const q of gls){if(q.k.includes(b.id))continue;const r=rng(b.id+q.id),sc=r();if(sc>bs){bs=sc;best={q,at:Math.max(q.t,T0+b.join)+(.1+r()*4)*H}}}if(best&&best.at<=t)(by[best.q.id]=by[best.q.id]||[]).push({b,at:best.at,q:best.q})}
+function setGuilds(list){const o={};list.forEach(p=>{if(!p.g||p.g[0]==='main')return;const q=o[p.g[0]]||(o[p.g[0]]={id:p.g[0],hu:0,t:9e15,L:null});q.hu++;if(p.g[3]>0)q.t=Math.min(q.t,p.g[3]);if(p.gl&&p.gl.id===p.g[0]&&(!q.L||p.gl.t>q.L.t))q.L=p.gl});
+  // 副掌門逐出的也算
+  const vk={};list.forEach(p=>{const q=p.g&&o[p.g[0]],v=p.gv;if(q&&q.L&&v&&v.id===q.id&&q.L.r&&q.L.r[p.id]===2)for(const u in v.k||{})if(!q.L.r[u])(vk[q.id]=vk[q.id]||{})[u]=1});const a=Object.values(o).filter(q=>q.L&&!q.L.nb).map(q=>({id:q.id,hu:q.hu,t:Math.min(q.t,q.L.t||9e15),n:q.L.n,e:q.L.e,k:Object.keys({...(q.L.k||{}),...(vk[q.id]||{})}).filter(x=>/^bot/.test(x)).sort()})).sort((x,y)=>x.id<y.id?-1:1),s=JSON.stringify(a);if(s!==setGuilds.s){setGuilds.s=s;gls=a;cache={};stamp++}}
+let agm={};function autoG(t){const key=t+'|'+stamp;if(agm[key])return agm[key];if(Object.keys(agm).length>300)agm={};const out={},by={};for(const b of base){if(b.i>=N||!joined(b,t)||(ord[b.i]&&ord[b.i].g)||rng('gw'+b.i)()>(b.ty===1?.45:.78))continue;let best=null,bs=-1;for(const q of gls){if(q.k.includes(b.id))continue;const r=rng(b.id+q.id),sc=r();if(sc>bs){bs=sc;best={q,at:Math.max(q.t,J(b))+(.1+r()*4)*H}}}if(best&&best.at<=t)(by[best.q.id]=by[best.q.id]||[]).push({b,at:best.at,q:best.q})}
   for(const id in by){const q=by[id][0].q,inv=Object.values(ord).filter(o=>o.g&&o.g[0]===id).length,cap=Math.max(0,Math.min(10,18-q.hu-inv));by[id].sort((x,y)=>x.at-y.at).slice(0,cap).forEach(x=>out[x.b.i]=[id,q.n,q.e,x.at])}return agm[key]=out}
-const joined=(b,t)=>t>=T0+b.join;
+const joined=(b,t)=>t>=J(b);
 // 某個時間點的養成進度：前面快、後面慢，之後仍會穩定小幅成長
-function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,t-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o)dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(14,Math.sqrt(fedAt(b,o,t)/3000));dd+=fed*.35;
+function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,W(t)-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o)dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(14,Math.sqrt(fedAt(b,o,t)/3000));dd+=fed*.35;
   const p=.05*(1-Math.exp(-dd*16))+.95*(1-Math.exp(-dd/b.tau))+dd*.004,w=q[3],s=w.reduce((a,x)=>a+x,0),dir=o&&DIR[o.d]&&DIR[o.d][1],mix=dir?Math.min(.75,Math.max(0,t-o.t)/DAY*.25+.12):0,ws=dir?dir.reduce((a,x)=>a+x,0):1;
-  const v=w.map((x,i)=>.55+.45*((x/s)*5*(1-mix)+(dir?dir[i]/ws*5*mix:0)));return{p,v,lv:Math.max(1,Math.round(1+(b.lv-1)*Math.min(1.25,p)*(.9+.1*v[0])))}}
+  const v=w.map((x,i)=>.55+.45*((x/s)*5*(1-mix)+(dir?dir[i]/ws*5*mix:0)));return{p,v,lv:Math.min(332,Math.max(1,Math.round(1+(aim(b,t)-1)*Math.min(1.25,p)*(.9+.1*v[0]))))}}
+// 加速期間把目標等級慢慢往上拉；最高不超過 332 級，留給真人去飛升
+function aim(b,t){if(!BU||t<=BA)return b.lv;const z=Math.min(1,(t-BA)/(BE-BA));return b.lv+(Math.min(300,b.lv*(1+BU))-b.lv)*z}
 let cache={},stamp=0;
 // ---- 收到的東西與身上的資源 ----
 // 各種資源換算成「養成值」；寄給全部人或指定給他的都算，他上線後才會領
@@ -34,30 +40,32 @@ let evL=[],fm={};function setEvents(l){const a=(l||[]).filter(e=>e&&e.at>=T0&&e.
 function fight(ev){const k=ev.id+'|'+stamp;if(fm[k])return fm[k];if(Object.keys(fm).length>60)fm={};const l=base.filter(b=>b.i<N&&joined(b,ev.at)).map(b=>past(b,ev.at)).filter(p=>p.lv>=8&&p.on&&rng(ev.id+p.id)()<.6).slice(0,24).map(p=>{const r=rng('d'+ev.id+p.id);return{p,k:2.2+r()*4.2,w:r()*6,b:C.raidB(p.pow)}});l.sort((x,y)=>hurt(y,ev.len)-hurt(x,ev.len));return fm[k]=l}
 const hurt=(x,sec)=>Math.round(x.b*x.k*Math.max(0,sec-x.w)*(1+.05*Math.sin(sec/7+x.k)));
 // 這位道友領到的東西：什麼時候領、還剩多少沒花（領了之後會在一兩天內花完）
-function got(b,t){const J=T0+b.join,o=[];for(const g of gifts){if(g.to?!g.to.includes('bot'+b.i):(J>g.at&&!g.nw))continue;const at=Math.max(J,g.at)+rng(g.id+b.i)()*(b.i%3?2:5)*H;if(at>t||at>g.exp)continue;o.push({at,it:g.it,left:Math.exp(-(t-at)/H/(8+b.seed*20))})}for(const e of evL){const at=e.at+e.len*1e3+6e4;if(at>t)break;const i=fight(e).findIndex(x=>x.p.i===b.i);if(i<0)continue;const z=C.raidPrize(i+1,1);o.push({at,it:z.it,ev:e.id,rank:i+1,left:Math.exp(-(t-at)/H/(8+b.seed*20))})}return o}
+function got(b,t){const J0=J(b),o=[];for(const g of gifts){if(g.to?!g.to.includes('bot'+b.i):(J0>g.at&&!g.nw))continue;const at=Math.max(J0,g.at)+rng(g.id+b.i)()*(b.i%3?2:5)*H;if(at>t||at>g.exp)continue;o.push({at,it:g.it,left:Math.exp(-(t-at)/H/(8+b.seed*20))})}for(const e of evL){const at=e.at+e.len*1e3+6e4;if(at>t)break;const i=fight(e).findIndex(x=>x.p.i===b.i);if(i<0)continue;const z=C.raidPrize(i+1,1);o.push({at,it:z.it,ev:e.id,rank:i+1,left:Math.exp(-(t-at)/H/(8+b.seed*20))})}return o}
 const fedAt=(b,o,t)=>{let f=0;if(o){if(o.h&&o.h.length){for(const x of o.h)if(x[0]<=t)f=x[1]}else f=o.f||0}for(const g of got(b,t)){let v=0;for(const k in g.it)v+=(VAL[k]||0)*Math.max(0,+g.it[k]||0);f+=v*(1-g.left)}return f};
 // 身上的資源：自己賺的存一陣子就花掉，加上收到還沒花的
-function wallet(b,t){const q=TYPE[b.ty],lv=grow(b,t).lv,h=Math.max(0,t-T0-b.join)/H,save=b.ty===3?2.2:1,o={},R={dew:[150*q[1]+lv,5],pearl:[6+lv*.25,20],coin:[200+lv*95,7],grape:[5+lv*.22,11],oil:[1+lv*.06,13],invite:[.12+lv*.003,30],cz:[8.3,40],xt:[lv>8?.5:0,60],ess:[lv>24?9+lv*.12:0,9]};
+function wallet(b,t){const q=TYPE[b.ty],lv=grow(b,t).lv,h=Math.max(0,t-J(b))/H,save=b.ty===3?2.2:1,o={},R={dew:[150*q[1]+lv,5],pearl:[6+lv*.25,20],coin:[200+lv*95,7],grape:[5+lv*.22,11],oil:[1+lv*.06,13],invite:[.12+lv*.003,30],cz:[8.3,40],xt:[lv>8?.5:0,60],ess:[lv>24?9+lv*.12:0,9]};
   let n=0;for(const k in R){const r=rng(k+b.i),per=R[k][1]*save*(.7+r()*.6),ph=r()*per,x=(h+ph)%per,last=Math.min(h,x);o[k]=Math.floor(R[k][0]*last*(.85+.3*r()));n++}for(const g of got(b,t))for(const k in g.it)if(k in o)o[k]+=Math.floor((+g.it[k]||0)*g.left);return o}
 const chops=(b,t)=>{const lv=grow(b,t).lv;let x=0;for(let i=1;i<lv;i++)x+=C.need(i);return Math.round(x/10)};
 function one(b,t){const slot=Math.floor((t+b.seed*6e5)/6e5),c=cache[b.i];if(c&&c.slot===slot)return c.v;const tt=slot*6e5-b.seed*6e5,{p,v,lv}=grow(b,tt),S=C.fresh(b.name,b.look),r0=rng('g'+b.i);
   S.lv=lv;S.trial=Math.floor((lv-1)/10);S.vine=Math.max(1,Math.min(40,Math.round(1+lv*.16*v[1])));
   // 裝備一件一件換，不會同時全部變強
-  const gear={};for(let i=0;i<12;i++){const per=(2+r0()*5)*H,ph=r0()*per,e=Math.floor((tt+ph)/per),at=Math.max(T0+b.join,e*per-ph),L=grow(b,at),r=rng('i'+b.i+'_'+i+'_'+e),qm=L.lv*.058*(.75+.25*L.v[1]),q=Math.max(0,Math.min(C.QM-2,Math.floor(qm+r()*1.3-.5)));if(L.lv<2+i*.5&&e*per-ph<T0+b.join)continue;const it=C.gearOf(Math.max(1,L.lv-Math.floor(r()*4)),q,r);it.s=i;S.gear[i]=it;gear[i]=[q,it.l]}
+  const gear={},wt=W(tt);for(let i=0;i<12;i++){const per=(2+r0()*5)*H,ph=r0()*per,e=Math.floor((wt+ph)/per),at=Math.max(T0+b.join,e*per-ph),L=grow(b,WI(at)),r=rng('i'+b.i+'_'+i+'_'+e),qm=L.lv*.058*(.75+.25*L.v[1]),q=Math.max(0,Math.min(C.QM-2,Math.floor(qm+r()*1.3-.5)));if(L.lv<2+i*.5&&e*per-ph<T0+b.join)continue;const it=C.gearOf(Math.max(1,L.lv-Math.floor(r()*4)),q,r);it.s=i;S.gear[i]=it;gear[i]=[q,it.l]}
   S.pets={lamb:Math.max(1,Math.round(lv*.45*v[2]))};const pk=Object.keys(C.PETS).filter(k=>C.PETS[k][1]<lv*.5);S.pet=pk.length?pk[Math.floor(b.seed*pk.length)]:'lamb';S.pets[S.pet]=Math.max(1,Math.round(lv*.45*v[2]));S.ride=Math.round(lv*.5*v[2]);S.rg=[0,0,0,0].map(()=>Math.round(S.ride*.6));S.fruits=S.fruits.map(()=>Math.min(10,Math.floor(lv/16*v[3])));
   const hs=Object.keys(C.HEROES),hn=Math.min(hs.length,Math.floor(lv/14));S.heroes={};for(let k=0;k<hn;k++)S.heroes[hs[(k*3+b.i)%hs.length]]=1+Math.floor(lv/45);S.team=Object.keys(S.heroes).slice(0,3);
   let at=null;if(lv>24){const s=Math.min(5,Math.floor(lv/38*v[4]*.7)),l=Math.max(1,Math.min(20+s*16,Math.round(lv*.35*v[4])));S.ar={[b.arK]:{l,s}};S.am=b.arK;at=[b.arK,l,s]}
   const st=C.total(S),o=ord[b.i],off=new Date(tt+288e5),h=off.getUTCHours()+off.getUTCMinutes()/60;
-  let gpm=null;const gp=()=>{if(gpm)return gpm;gpm={};for(const i in S.gear){const gg={...S.gear};delete gg[i];gpm[i]=Math.max(0,C.power(st)-C.power(C.total({...S,gear:gg})))}return gpm};const z={bot:1,gp,i:b.i,id:b.id,name:b.name,look:b.look,lv,pow:C.power(st),st,sk:C.skills(S),gear,at,stage:Math.max(1,Math.round(lv*.9)),tower:Math.max(1,Math.round(lv*.7)),rb:lv>30?Math.round(3+b.sc*9+lv*.03):0,score:Math.round(1000+(b.sc-.42)*lv*3.2),on:(h-b.on+24)%24<b.len,
-    rid:'',tl:'',t:Math.min(t,tt),day:'',dmg:0,pray:0,give:0,vt:0,vk:0,gifts:{},help:{},msgs:[],mt:null,ds:{},dn:{},mo:{},mp:{},bo:{},g:o&&o.g?o.g:autoG(tt)[b.i]||['main','葡萄仙宗',0,0],auto:!(o&&o.g),gl:null,ord:o||null,ty:TYPE[b.ty][0],join:T0+b.join};
+  let gpm=null;const gp=()=>{if(gpm)return gpm;gpm={};for(const i in S.gear){const gg={...S.gear};delete gg[i];gpm[i]=Math.max(0,C.power(st)-C.power(C.total({...S,gear:gg})))}return gpm};const z={bot:1,gp,i:b.i,id:b.id,name:b.name,look:b.look,lv,pet:S.pet,pow:C.power(st),st,sk:C.skills(S),gear,at,stage:Math.max(1,Math.round(lv*.9)),tower:Math.max(1,Math.round(lv*.7)),rb:lv>30?Math.round(3+b.sc*9+lv*.03):0,score:Math.round(1000+(b.sc-.42)*lv*3.2),on:(h-b.on+24)%24<b.len,
+    rid:'',tl:'',t:Math.min(t,tt),day:'',dmg:0,pray:0,give:0,vt:0,vk:0,gifts:{},help:{},msgs:[],mt:null,ds:{},dn:{},mo:{},mp:{},bo:{},g:o&&o.g?o.g:autoG(tt)[b.i]||['main','葡萄仙宗',0,0],auto:!(o&&o.g),gl:null,ord:o||null,ty:TYPE[b.ty][0],join:J(b)};
   cache[b.i]={slot,v:z};return z}
 // 近況：和 6 小時前相比做了什麼
-function news(b,t){const back=Math.max(T0+b.join+1,t-6*H),sv=cache[b.i];delete cache[b.i];const a=one(b,back);delete cache[b.i];const z=one(b,t);if(sv)cache[b.i]=sv;const o=[];if(z.lv>a.lv)o.push(`從 ${a.lv} 級練到 ${z.lv} 級`);const gs=Object.keys(z.gear).filter(k=>!a.gear[k]||z.gear[k][0]>a.gear[k][0]).sort((x,y)=>z.gear[y][0]-z.gear[x][0]);gs.slice(0,2).forEach(k=>o.push(`換上【${C.Q[z.gear[k][0]][0]}】${C.SLOTS[k][1]}`));if(z.at&&(!a.at||z.at[1]>a.at[1]))o.push(`${C.ARTS[z.at[0]][0]}升到 ${z.at[1]} 級`);if(z.rb>a.rb)o.push(`秘境闖到第 ${z.rb} 層`);if(!o.length)o.push(z.on?'正在打坐修練':'去休息了');return o.slice(0,4)}
+function news(b,t){const back=Math.max(J(b)+1,t-6*H),sv=cache[b.i];delete cache[b.i];const a=one(b,back);delete cache[b.i];const z=one(b,t);if(sv)cache[b.i]=sv;const o=[];if(z.lv>a.lv)o.push(`從 ${a.lv} 級練到 ${z.lv} 級`);const gs=Object.keys(z.gear).filter(k=>!a.gear[k]||z.gear[k][0]>a.gear[k][0]).sort((x,y)=>z.gear[y][0]-z.gear[x][0]);gs.slice(0,2).forEach(k=>o.push(`換上【${C.Q[z.gear[k][0]][0]}】${C.SLOTS[k][1]}`));if(z.at&&(!a.at||z.at[1]>a.at[1]))o.push(`${C.ARTS[z.at[0]][0]}升到 ${z.at[1]} 級`);if(z.rb>a.rb)o.push(`秘境闖到第 ${z.rb} 層`);if(!o.length)o.push(z.on?'正在打坐修練':'去休息了');return o.slice(0,4)}
 const past=(b,t)=>{const s=cache[b.i];delete cache[b.i];const v=one(b,t);if(s)cache[b.i]=s;else delete cache[b.i];return v};
+// 比武大會用：不看資助、安排和獎品，只由編號和時間決定，晚看的人算出來也一樣
+const pure=t=>{const s=[ord,gifts,evL,cache];ord={};gifts=[];evL=[];cache={};try{return base.slice(0,N).filter(b=>joined(b,t)).map(b=>one(b,t))}finally{[ord,gifts,evL,cache]=s}};
 const list=t=>N?base.slice(0,N).filter(b=>joined(b,t)).map(b=>one(b,t)):[];
 const get=(id,t)=>{const m=/^bot(\d+)$/.exec(id||''),b=m&&base[+m[1]];return b&&b.i<N&&joined(b,t)?one(b,t):undefined};
 // 交情：資助越多越熟；0～5 顆心
 const heart=b=>{const o=ord[b.i];return o?Math.min(5,1+Math.floor(Math.sqrt((o.f||0)/400))):0};
-g.BOTS={setGuilds,setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);cache={};stamp++}};
+g.BOTS={pure,setGuilds,setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);const z=c.boost;if(z&&z.e>z.a&&z.k>=1){BA=+z.a;BE=+z.e;BK=Math.min(200,+z.k);BU=Math.max(0,Math.min(2,+z.u||0))}else{BA=BE=9e15;BK=1;BU=0}agm={};fm={};cache={};stamp++}};
 if(typeof module!=='undefined')module.exports=g.BOTS;
 })(typeof window!=='undefined'?window:globalThis);
