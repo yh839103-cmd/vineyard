@@ -104,14 +104,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur i
 (function(){var a=document.getElementById('app'),t=0;function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagName)&&a.contains(e))return;var H=document.documentElement.clientHeight||innerHeight,W=document.documentElement.clientWidth||innerWidth,z=Math.max(.7,Math.min(1,H/740)),w=Math.min(480,W/z);if(z>.995){a.style.cssText='';return}a.style.cssText='position:absolute;left:0;top:0;margin:0;max-width:none;transform-origin:0 0;width:'+w+'px;height:'+H/z+'px;transform:translateX('+Math.max(0,(W-w*z)/2)+'px) scale('+z+')'}fit();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,120)});document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
-<script src="post.js?v=28"></script>
+<script src="post.js?v=29"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=28"></script>
-<script src="net.js?v=28"></script>
-<script src="core.js?v=28"></script>
-<script src="models.js?v=28"></script>
-<script src="sfx.js?v=28"></script><script src="scene.js?v=28"></script>
-<script src="game.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="net.js?v=29"></script>
+<script src="core.js?v=29"></script>
+<script src="models.js?v=29"></script>
+<script src="sfx.js?v=29"></script><script src="scene.js?v=29"></script>
+<script src="game.js?v=29"></script>
 </body></html>
