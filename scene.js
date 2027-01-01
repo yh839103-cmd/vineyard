@@ -59,7 +59,7 @@ function buildHome(){home=new T.Group();skyH=skyDome('#1f5a9a','#6fbcd0','#ffc89
   const dyn=[ring,motes,petals,...clouds,...isles],stat=new T.Group();home.children.slice().forEach(x=>{if(!dyn.includes(x)&&!x.isInstancedMesh&&!x.isSprite&&!(x.material&&x.material.map))stat.add(x)});MD.bake(stat);home.add(stat);friendG=new T.Group();home.add(friendG);scene.add(home)}
 function swap(old,neu,pos,rot,s){if(old){home.remove(old);MD.unbake(old)}at(neu,pos,rot,s);home.add(neu);return neu}
 // 砍擊特效：刀光、衝擊波、光柱、電光，砍越多下越華麗
-const addM=(c,o)=>new T.MeshBasicMaterial({color:lin(c).multiplyScalar(2.4),transparent:true,opacity:o,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+const addM=(c,o)=>new T.MeshBasicMaterial({color:lin(c).multiplyScalar(1.5),transparent:true,opacity:o,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});
 function fx(o,life,f){o.userData.fx={t:0,life,f};home.add(o);fxs.push(o)}
 function strike(c,n,end){const P=[.62,1.25,1.05];
   const sl=new T.Mesh(G('slash',()=>{const q=new T.RingGeometry(.62,1.05,40,1,0,2.5),p=q.attributes.position,u=[];for(let i=0;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i)),k=Math.sin(Math.max(0,Math.min(1,a/2.5))*3.14),r=Math.hypot(p.getX(i),p.getY(i));if(r<.8){p.setX(i,p.getX(i)*(1+.62*(1-k)));p.setY(i,p.getY(i)*(1+.62*(1-k)))}}return q}),addM(c,.95));sl.position.set(P[0]-.35,P[1]-.1,P[2]+.35);sl.rotation.set(-.35,-.35,-.9);const sz=1+n*.13;fx(sl,.34,(k)=>{sl.scale.setScalar(sz*(.75+k*.55));sl.rotation.z=-.9-k*1.5;sl.material.opacity=.95*(1-k*k)});
