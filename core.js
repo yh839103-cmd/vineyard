@@ -35,6 +35,8 @@ const rnd=(a,b,r=Math.random)=>a+(b-a)*r();
 const base=L=>({hp:200+L*45,atk:30+L*6,def:5+L*1.6,spd:6+L});
 const itemP=(L,m)=>(8+L*2.2)*(1+L*.015)*m;
 const fromP=p=>({hp:p*4,atk:p*.6,def:p*.18,spd:p*.12});
+// 師徒贈寶：裝備強度、依品質等級估計的強度、把等級降到徒弟用得上
+const gv=it=>(it.hp/4+it.atk/.6+it.def/.18+it.spd/.12)/4,gq=(q,l)=>itemP(l,Q[q][2]),gmax=it=>{const m=fromP(itemP(it.l,Q[it.q][2])*1.4);KEYS.forEach(k=>it[k]=Math.min(it[k],Math.ceil(m[k])+1));return it},fitLv=(it,L)=>{const o={...it,x:{...it.x}};if(it.l>L){const f=itemP(L,1)/itemP(it.l,1);o.l=L;KEYS.forEach(k=>o[k]=Math.max(1,Math.round(it[k]*f)))}return o},MENTOR={fee:100,max:3,out:3,up:3,days:3};
 function odds(v){const c=(v-1)*.3,w=Q.map((_,q)=>q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s)}
 function roll(L,v,r=Math.random){
   let x=r(),q=0;const o=odds(v);while(q<Q.length-1&&(x-=o[q])>0)q++;while(q>0&&!o[q])q--;
@@ -155,6 +157,6 @@ const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],[
  ['chop','豪砍禮包',98,'w',3,L=>({dew:1000})],['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
  ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
 const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
-const api={MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);

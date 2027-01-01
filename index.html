@@ -84,7 +84,7 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
 #rdh{position:absolute;inset:0;z-index:3;background:#0a0618ee;overflow-y:auto;padding:34px 16px 24px;touch-action:pan-y}#rdh h2{text-align:center;font-size:30px;color:#ffe08a;margin:0 0 14px}.pds{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-bottom:12px}.pd{flex:1;max-width:116px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}.pd .fa{width:56px;height:56px}.pd b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd em{font-style:normal;color:#ffe08a;font-weight:700}.pd u{text-decoration:none;width:100%;text-align:center;font:900 28px/1 "Noto Serif TC",serif;border-radius:8px 8px 0 0;padding-top:10px;background:linear-gradient(#8a78c8,#3a2a6a);height:54px}.p1 u{height:88px;background:linear-gradient(#ffd24a,#a8641a)}.p3 u{height:40px;font-size:22px}.rw{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;background:#ffffff14;border-radius:12px;padding:12px;font-weight:700}.rw span{display:inline-flex;align-items:center;gap:4px}.rw img{width:28px;height:28px;object-fit:contain}#rdh .c{text-align:center}
 #dmb{position:absolute;left:8px;top:250px;width:52px;height:40px;border-radius:12px;background:#0f2c3ee0;border:2px solid #ffe7a3;color:#fff;display:grid;place-content:center;font-size:13px;line-height:16px;text-align:center}#dmb b{display:block}#dmb span{color:#8df0c0;font-weight:900}#dmb.off1{border-color:#7d8790}#dmb.off1 span{color:#ff9a8a}@media(max-height:1px){#dmb{top:auto;bottom:66px;left:60px;height:44px}}
 #act{position:relative}#mxb{position:absolute;z-index:4;left:calc(50% + 30px);top:-17px;min-width:42px;height:32px;padding:0 7px;border-radius:16px;background:#0f2c3e;border:2px solid #9fb4bd;color:#fff;font:900 15px/1 system-ui;box-shadow:0 2px 6px #0008}#mxb::after{content:'';position:absolute;inset:-8px -6px -4px}#mxb.on{background:linear-gradient(#ffb04a,#c8432f);border-color:#ffe7a3}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur img{flex:none}#gear .cell em{font-size:12.5px;right:3px;letter-spacing:-.2px}#nm{min-width:3.2em}#net{flex:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur img{flex:none}.tabs button{position:relative}#gear .cell em{font-size:12.5px;right:3px;letter-spacing:-.2px}#nm{min-width:3.2em}#net{flex:none}
 </style></head><body>
 <div id="app">
  <div id="stage"><canvas id="c" aria-label="浮空仙島與仙藤的 3D 場景"></canvas>
@@ -104,14 +104,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur i
 (function(){var a=document.getElementById('app'),t=0;function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagName)&&a.contains(e))return;var H=document.documentElement.clientHeight||innerHeight,W=document.documentElement.clientWidth||innerWidth,z=Math.max(.7,Math.min(1,H/740)),w=Math.min(480,W/z);if(z>.995){a.style.cssText='';return}a.style.cssText='position:absolute;left:0;top:0;margin:0;max-width:none;transform-origin:0 0;width:'+w+'px;height:'+H/z+'px;transform:translateX('+Math.max(0,(W-w*z)/2)+'px) scale('+z+')'}fit();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,120)});document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
-<script src="post.js?v=27"></script>
+<script src="post.js?v=28"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=27"></script>
-<script src="net.js?v=27"></script>
-<script src="core.js?v=27"></script>
-<script src="models.js?v=27"></script>
-<script src="sfx.js?v=27"></script><script src="scene.js?v=27"></script>
-<script src="game.js?v=27"></script>
+<script src="config.js?v=28"></script>
+<script src="net.js?v=28"></script>
+<script src="core.js?v=28"></script>
+<script src="models.js?v=28"></script>
+<script src="sfx.js?v=28"></script><script src="scene.js?v=28"></script>
+<script src="game.js?v=28"></script>
 </body></html>
