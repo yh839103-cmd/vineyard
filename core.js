@@ -12,6 +12,7 @@ const PETS={lamb:['月兔','1','hp','heal','月華一躍'],dove:['仙鶴',10,'sp
 // 仙友：名稱、稀有度、技能、每幾回合、種類、數值、收藏加成（代碼沿用舊版，存檔才接得上）
 const HEROES={david:['陸青鋒',2,'御劍訣',4,'dmg',1.6,'atk'],esther:['蘇晚棠',2,'玉屏護體',5,'shield',.14,'def'],moses:['玄滄真人',3,'斷海訣',6,'dmg',2.6,'atk'],daniel:['聞人靜',1,'鎮魂鈴',6,'stun',1,'spd'],deborah:['葉紅綃',1,'飛花令',4,'dmg',1.3,'atk'],joseph:['藥無塵',2,'回春丹',5,'heal',.12,'hp'],ruth:['阿禾',0,'甘霖術',5,'heal',.08,'hp'],samson:['岳撼山',3,'崩山拳',7,'dmg',3.2,'atk'],peter:['漁九',0,'天羅網',5,'dmg',1.4,'hp'],mary:['白芷',1,'素心咒',6,'heal',.13,'def'],noah:['龜蒙老人',1,'玄甲陣',6,'shield',.16,'hp'],paul:['墨書生',0,'定身符',6,'stun',1,'spd']};
 const RIDES=['紙鶴','酒葫蘆','飛劍','玉如意','仙舟','赤焰輪'];
+const NUM='一二三四五六七八九十';
 const TIERS=['練氣','築基','金丹','元嬰','化神','煉虛','合體','大乘','真仙'];
 const FOES=[['fox','偷果妖狐'],['crow','赤目烏鴉'],['worm','蛀藤妖蟲'],['locust','蝗蟲妖兵'],['thorn','荊棘精']];
 const LANDS=['山門外圍','青竹坡','落星河畔','赤沙荒原','鏡海灘','古木林','寒霜嶺','隕仙古城'];
@@ -53,10 +54,9 @@ const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||
 function mk(L,m,k,x){const b=base(L),f=fromP(itemP(L,m)*12),t={};KEYS.forEach(q=>t[q]=Math.round((b[q]+f[q])*k));SK.forEach(q=>{t[q]=q==='heal'?0:Math.min(35,3+x*(q==='stun'||q==='dodge'?.5:1));t['r_'+q]=Math.min(30,x*.7)});return t}
 function stage(n){const boss=n%10===0,L=1+n*.8,m=1+n*.026,f=FOES[Math.floor((n-1)/2)%5];
   return{n,ch:Math.ceil(n/10),no:(n-1)%10+1,boss,land:LANDS[Math.floor((n-1)/10)%8],art:f[0],name:boss?'頭目・'+f[1]+'王':f[1],st:mk(L,m,(n<6?.5+n*.06:.92)*(boss?1.14:1),Math.min(24,n*.2)+(boss?3:0)),sk:boss?[{n:'猛撲',e:4,t:'dmg',v:1.5}]:[]}}
-function trial(i){return{name:TRIALS[i%8],art:'giant',st:mk(10*(i+1),1.16+i*.33,1.26,4+i*2.4),sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
+function trial(i){return{name:TRIALS[i%8],art:'giant',st:mk(10*(i+1),1.16+i*.37,1.34,4+i*2.4),sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
 function tower(f){return{name:'塔靈・第'+f+'層',art:f%10===0?'giant':FOES[f%5][0],st:mk(3+f*1.1,1.05+f*.036,.95,Math.min(26,f*.3)),sk:[]}}
-const need=L=>Math.round((5+L)*(5+L*1.1));
-const xpOf=it=>5+it.l;
+const need=()=>100,HIT_XP=10; // 每砍一下 10 經驗，滿 100 升一級
 const coinOf=it=>Math.round((8+it.l*1.1)*(1+it.q*.3));
 const vineCost=v=>Math.round(180*1.75**(v-1));
 const vineMin=v=>[0,1,4,12,30,60,120,200,300,420,540][v]||Math.min(1440,540+(v-10)*120);
@@ -64,8 +64,8 @@ const petCost=l=>Math.round(8*1.12**l+l*3);
 const rideCost=n=>1+Math.floor(n/8);
 const churchLv=sum=>{let k=0,s=0;while(k<30&&s+2000*1.5**k<=sum)s+=2000*1.5**k++;return{k,cur:Math.round(sum-s),need:Math.round(2000*1.5**k)}};
 const capped=S=>S.lv%10===0&&S.trial<S.lv/10;
-function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}return up}
-function tierName(lv){return TIERS[Math.min(Math.floor((lv-1)/10),8)]+'期'}
+function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}if(capped(S))S.xp=Math.min(S.xp,100);return up}
+function tierName(lv){return TIERS[Math.min(Math.floor((lv-1)/10),8)]+'期・'+NUM[(lv-1)%10]+'階'}
 // 回合戰鬥，回傳每一步供畫面播放。A、B 可帶 sk 技能
 function fight(A,B,o={}){
   const r=o.rng||Math.random,max=o.rounds||20,f=[A,B].map(a=>({...a,h:a.hp,sh:0,sk:a.sk||[]})),log=[];let dealt=0,done=0;const stun=[0,0];
@@ -97,7 +97,7 @@ const bossNeed=k=>Math.round(5000*1.8**(k-1));
 function bossTier(sum){let k=0,s=0;while(k<12&&s+bossNeed(k+1)<=sum)s+=bossNeed(++k);return{k,cur:Math.round(sum-s),need:bossNeed(k+1)}}
 function plot(lv,r=Math.random){const t=['dew','coin','grape','oil','pearl','invite'],w=[30,26,22,12,8,2];let x=r()*100,i=0;while(i<5&&(x-=w[i])>0)i++;
   const l=1+Math.floor(r()*r()*4),a={dew:22,coin:60+lv*8,grape:14,oil:3,pearl:8,invite:1}[t[i]];return{r:t[i],l,n:Math.round(a*(t[i]==='invite'?1:l)),min:8*l+(t[i]==='invite'?40:0),end:0}}
-function fresh(name,look){return{v:2,t:Date.now(),name,look,lv:1,xp:0,dew:200,dewT:Date.now(),coin:100,pearl:60,grape:20,oil:5,invite:1,vine:1,vineEnd:0,helped:[],ride:0,fruits:Array(9).fill(0),pts:0,trial:0,gear:{},pend:null,pets:{lamb:1},pet:'lamb',heroes:{},shard:{},team:[],stage:1,tower:1,score:1000,give:0,plots:[],day:{},sign:{n:0,last:''},quest:0,qbase:0,chops:0,auto:{q:3,up:true,attr:''},gifts:{},help:{},msgs:[]}}
-const api={SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,xpOf,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+function fresh(name,look){return{v:2,xv:1,t:Date.now(),name,look,lv:1,xp:0,dew:200,dewT:Date.now(),coin:100,pearl:60,grape:20,oil:5,invite:1,vine:1,vineEnd:0,helped:[],ride:0,fruits:Array(9).fill(0),pts:0,trial:0,gear:{},pend:null,pets:{lamb:1},pet:'lamb',heroes:{},shard:{},team:[],stage:1,tower:1,score:1000,give:0,plots:[],day:{},sign:{n:0,last:''},quest:0,qbase:0,chops:0,auto:{q:3,up:true,attr:''},gifts:{},help:{},msgs:[]}}
+const api={SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
