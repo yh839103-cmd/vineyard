@@ -56,6 +56,7 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
 #fr{position:relative;width:290px;height:290px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(#fff6d0,#f0c860 24%,#143a4c 25% 66%,#2a7f8a 67% 71%,#0c2230 72%);border:4px solid var(--gold)}#fr button{position:absolute;width:62px;height:62px;margin:-31px;border-radius:50%;border:3px solid #ffe9b0;color:#fff;font-weight:900;font-size:14px;line-height:1.15;text-shadow:0 1px 3px #000}#fr span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:900;font-size:22px;color:#5a2412;pointer-events:none;line-height:1.1}#fr span small{font-size:13px}
 .gg{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 22px;border-radius:25px;background:#fff;color:#1f1f1f;font-weight:700;font-size:16px;border:1.5px solid #747775;box-shadow:0 2px 6px #0003}.lk{min-height:36px;font-weight:700;color:var(--mute);text-decoration:underline;font-size:14px}
 #eco{position:absolute;inset:0;z-index:40;background:#000;color:#7d8790;display:grid;place-content:center;justify-items:center;gap:34px;text-align:center;font-size:15px}#eco p{margin:7px 0}#eco .mut{color:#566069}#eco span{font-size:14px;color:#566069}
+#gone{position:absolute;inset:0;z-index:60;background:#0b1a22;color:#dfe8ea;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center}#gone[hidden],#eco[hidden]{display:none}#gone p{font-size:26px;margin:0}
 /* 戰鬥 */
 #bt{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;pointer-events:none}#hud{padding:10px;display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:center;background:linear-gradient(#081420e0,#08142000)}#hud .n{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}#hud .hp{height:20px;border-radius:5px;background:#081420;border:2px solid var(--gold);position:relative;overflow:hidden}#hud .hp u{position:absolute;inset:0 auto 0 0;background:linear-gradient(#7ed07f,#3b8a4b);transition:width .2s}#hud div:last-child .hp u{inset:0 0 0 auto;background:linear-gradient(#f07a6a,#b22d3c)}#hud .hp span{position:relative;display:block;text-align:center;font-size:13px;line-height:16px;font-weight:900;text-shadow:0 1px 2px #000}#hud div:last-child{text-align:right}
 #fl{position:absolute;inset:0;overflow:hidden}.ft{position:absolute;font-weight:900;font-size:22px;transform:translate(-50%,-50%);text-shadow:0 0 4px #000,0 2px 2px #000;animation:fl .95s forwards;white-space:nowrap}.ft.k{font-size:31px;color:#ffd84a}.ft.sk{font:900 21px "Noto Serif TC",serif;color:#fff0b0;background:#1f5f70e0;padding:2px 14px;border-radius:4px}@keyframes fl{0%{opacity:0;margin-top:14px}15%{opacity:1}100%{opacity:0;margin-top:-58px}}
@@ -76,18 +77,18 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
   <div id="act"><button id="qst" data-a="quest"></button><button id="cut" data-a="cut" aria-label="砍仙藤"></button><div class="rnds"><button class="rnd" id="aub" data-a="auto"></button><button class="rnd" id="vnb" data-a="vine"></button></div></div>
   <nav id="nav"></nav></div>
  <div id="bt" hidden><div id="hud"></div><div id="fl"></div><div id="blog"></div></div>
- <div id="mo" hidden></div><div id="eco" hidden><div id="ecob"></div><span>點一下螢幕回到遊戲</span></div><div id="toast" role="status"></div>
+ <div id="mo" hidden></div><div id="eco" hidden><div id="ecob"></div><span>點一下螢幕回到遊戲</span></div><div id="gone" hidden><p class="serif">已在別的地方開啟</p><span>同一個角色一次只能在一個地方玩，<br>這樣進度才不會互相蓋掉。</span><button class="btn g" onclick="location.reload()">在這裡繼續玩</button></div><div id="toast" role="status"></div>
  <div id="load"><h1>葡萄仙宗</h1><div id="lb"><u></u></div><span id="lt">正在開啟山門</span></div>
 </div>
 <script src="three.min.js"></script>
-<script src="post.js?v=10"></script>
+<script src="post.js?v=11"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=10"></script>
-<script src="net.js?v=10"></script>
-<script src="core.js?v=10"></script>
-<script src="models.js?v=10"></script>
-<script src="scene.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="net.js?v=11"></script>
+<script src="core.js?v=11"></script>
+<script src="models.js?v=11"></script>
+<script src="scene.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body></html>

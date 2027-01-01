@@ -7,8 +7,13 @@ const cfg=window.FIREBASE_CONFIG||{},on=!!(cfg.apiKey&&cfg.databaseURL&&window.f
 if(on){firebase.initializeApp(cfg);auth=firebase.auth();base=firebase.database();if(window.EMU){auth.useEmulator(EMU.auth);base.useEmulator('localhost',EMU.db)}}
 const first=on&&new Promise(r=>{const u=auth.onAuthStateChanged(x=>{u();r(x)})});
 const wait=(p,ms,c)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x({code:c}),ms))]);
-let going=null;
-const login=()=>me?Promise.resolve(me):going||(going=(async()=>{try{await wait(first,25000,'storage-blocked');me=auth.currentUser||(await wait(auth.signInAnonymously(),25000,'login-timeout')).user;why='';return me}catch(e){why=String(e&&e.code||e);throw e}finally{going=null}})());
+let going=null,own=false;
+const login=()=>me?Promise.resolve(me):going||(going=(async()=>{try{await wait(first,25000,'storage-blocked');me=auth.currentUser||(await wait(auth.signInAnonymously(),25000,'login-timeout')).user;why='';watch();return me}catch(e){why=String(e&&e.code||e);throw e}finally{going=null}})());
+// 同一個瀏覽器的其他分頁換了帳號：這一頁立刻重新載入，不再寫入舊角色
+let seen=false;const watch=()=>{if(seen)return;seen=true;auth.onAuthStateChanged(x=>{if(!own&&me&&(!x||x.uid!==me.uid)&&window.onAcctSwap)window.onAcctSwap()})};
+// 帳號密碼：帳號轉成只在這個遊戲使用的代號，不是真的信箱
+const DOM='@vineyard.'+(cfg.authDomain||'local'),mail=id=>id.toLowerCase()+DOM,pwCode=e=>{why=String(e&&e.code||e);return/already-in-use|provider-already/.test(why)?'taken':/wrong-password|user-not-found|invalid-credential|invalid-login/.test(why)?'wrong':/weak/.test(why)?'weak':/too-many/.test(why)?'many':/recent/.test(why)?'recent':/network|timeout/.test(why)?'net':'fail'};
+const soon=p=>wait(p,2500,'slow').catch(()=>{}),leave=()=>Promise.all([mine&&soon(mine.onDisconnect().cancel()),mine&&soon(mine.remove()),me&&me.isAnonymous&&soon(base.ref('players/'+me.uid).remove())]);
 const bad=e=>(why=String(e&&(e.code||e.message)||e).slice(0,80),{code:/permission/i.test(String(e&&(e.code||e.message)))?'invalid_argument':'unavailable',message:String(e)});
 // 資料以 JSON 字串存放，避免資料庫改動空物件與數字鍵
 const at=p=>base.ref(p.startsWith('players/')?p:'saves/'+p.split('/')[2]);
@@ -23,11 +28,19 @@ const room={presence:async d=>{lastP=JSON.stringify(d);if(!mine){mine=base.ref('
  onPeers(f){base.ref('online').on('value',s=>{const peers=[];s.forEach(c=>{let p={};try{p=JSON.parse(c.val().p)||{}}catch(e){}peers.push({peer:c.key,by:c.key,kind:'viewer',isMe:c.key===me.uid,presence:p})});f({peers})},()=>{})},
  emit:async(_,d)=>{if(mine)await mine.update({c:JSON.stringify(d),ct:firebase.database.ServerValue.TIMESTAMP})},
  on(_,f){const seen={};let ready=false;setTimeout(()=>ready=true,3000);const h=c=>{const v=c.val()||{};if(v.ct&&seen[c.key]!==v.ct){seen[c.key]=v.ct;if(ready&&v.c)try{f({isMe:c.key===me.uid,data:JSON.parse(v.c)})}catch(e){}}};base.ref('online').on('child_added',h,()=>{});base.ref('online').on('child_changed',h,()=>{})}};
-window.ACCT={get why(){return why},email:()=>auth&&auth.currentUser&&auth.currentUser.email||'',inApp:()=>/ Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Threads|; wv\)/i.test(navigator.userAgent),linked:()=>!!(on&&auth.currentUser&&!auth.currentUser.isAnonymous),
+window.ACCT={get why(){return why},
+ pass:()=>{const u=auth&&auth.currentUser,p=u&&u.providerData.find(x=>x.providerId==='password');return p?String(p.email||p.uid).split('@')[0]:''},
+ google:()=>{const u=auth&&auth.currentUser,p=u&&u.providerData.find(x=>x.providerId==='google.com');return p?p.email||'Google':''},
+ // 替目前的角色設定帳號密碼，進度原封不動
+ async pwNew(id,pw){try{await login();await auth.currentUser.linkWithCredential(firebase.auth.EmailAuthProvider.credential(mail(id),pw));await auth.currentUser.getIdToken(true).catch(()=>{});return'ok'}catch(e){return pwCode(e)}},
+ // 登入既有帳號：先在旁邊確認密碼正確，再離開目前的身分
+ async pwIn(id,pw){let t;try{t=firebase.apps.find(a=>a.name==='check')||firebase.initializeApp(cfg,'check');const a=t.auth();if(window.EMU&&!t.emu){t.emu=1;a.useEmulator(EMU.auth)}await a.setPersistence('none');await wait(a.signInWithEmailAndPassword(mail(id),pw),25000,'timeout');await a.signOut()}catch(e){return{x:pwCode(e)}}
+  own=true;try{const guest=!me||me.isAnonymous;await leave();const u=(await auth.signInWithEmailAndPassword(mail(id),pw)).user,s=await wait(base.ref('saves/'+u.uid).once('value'),15000,'timeout').catch(()=>({exists:()=>true}));return{x:'ok',uid:u.uid,has:s.exists(),guest}}catch(e){own=false;return{x:pwCode(e)}}},
+ async pwSet(old,pw){try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(mail(ACCT.pass()),old));await u.updatePassword(pw);return'ok'}catch(e){return pwCode(e)}},inApp:()=>/ Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Threads|; wv\)/i.test(navigator.userAgent),linked:()=>!!(on&&auth.currentUser&&!auth.currentUser.isAnonymous),
  // 一定要在按下按鈕的當下直接開視窗，中間不能等待，否則 Safari 會擋
- async link(){if(!on)return'fail';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const u=auth.currentUser;try{if(u&&u.isAnonymous){await u.linkWithPopup(p);await u.getIdToken(true).catch(()=>{});return'ok'}await auth.signInWithPopup(p);return'signed'}catch(e){why=String(e&&e.code||e);if(/credential-already-in-use|email-already-in-use/.test(why)&&e.credential){cred=e.credential;return'exists'}return/closed|cancelled/.test(why)?'closed':/blocked/.test(why)?'blocked':'fail'}},
+ async link(){if(!on)return'fail';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const u=auth.currentUser;try{if(u&&(u.isAnonymous||!ACCT.google())){await u.linkWithPopup(p);await u.getIdToken(true).catch(()=>{});return'ok'}own=true;await auth.signInWithPopup(p);return'signed'}catch(e){own=false;why=String(e&&e.code||e);if(/credential-already-in-use|email-already-in-use/.test(why)&&e.credential){cred=e.credential;return'exists'}return/closed|cancelled/.test(why)?'closed':/blocked/.test(why)?'blocked':'fail'}},
  // 改用 Google 帳號原有的進度；那邊若沒有存檔，就把目前的進度帶過去
- async use(){try{const old=me&&me.uid;if(old){if(mine){await mine.onDisconnect().cancel().catch(()=>{});await mine.remove().catch(()=>{})}await base.ref('players/'+old).remove().catch(()=>{})}const u=(await auth.signInWithCredential(cred)).user,s=await base.ref('saves/'+u.uid).once('value');return{uid:u.uid,has:s.exists()}}catch(e){why=String(e&&e.code||e);return null}}};
+ async use(){own=true;try{await leave();const u=(await auth.signInWithCredential(cred)).user,s=await wait(base.ref('saves/'+u.uid).once('value'),15000,'timeout').catch(()=>({exists:()=>true}));return{uid:u.uid,has:s.exists()}}catch(e){own=false;why=String(e&&e.code||e);return null}}};
 // 先把登入元件載好：手機瀏覽器只允許「按下的瞬間」開視窗，臨時載入會太慢而被擋
 window.ACCT.warm=async()=>{if(!on)return'off';try{const d=auth._delegate||auth,r=d._popupRedirectResolver;if(r&&r._initialize){await r._initialize(d);return'ready'}return'none'}catch(e){return String(e&&e.code||e)}};
 if(on)first.then(()=>setTimeout(()=>ACCT.warm(),1500)).catch(()=>{});
