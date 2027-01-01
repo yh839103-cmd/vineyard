@@ -92,13 +92,16 @@ setQuality(q){quality=q;locked=true;try{localStorage.setItem('vineQ',q)}catch(e)
 init(c){cvs=c;try{const sv=localStorage.getItem('vineQ');if(sv!=null){quality=+sv;locked=true}}catch(e){}try{
   R=new T.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance',stencil:false});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   scene=new T.Scene();scene.environment=envOf(R);scene.fog=new T.Fog(lin('#cfe4e2'),15,46);cam=new T.PerspectiveCamera(32,1,.1,120);sun=lights(scene,true);buildHome();ok=true;
-  still=matchMedia('(prefers-reduced-motion:reduce)').matches;applyQ();new ResizeObserver(()=>{API.size();if(comp)comp.setSize(W,H)}).observe(c.parentElement);
+  still=matchMedia('(prefers-reduced-motion:reduce)').matches;applyQ();let rz=0;const fit=()=>{rz=0;const b=c.parentElement.getBoundingClientRect();if(Math.abs(b.width-W)<2&&Math.abs(b.height-H)<2)return;API.size();if(comp)comp.setSize(W,H);if(!paused)comp&&quality>1?comp.render(0):R.render(scene,cam)};
+  // 網址列或鍵盤伸縮時等它停下來再調整，期間由瀏覽器縮放
+  new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(fit,document.activeElement&&/INPUT/.test(document.activeElement.tagName)?900:180)}).observe(c.parentElement);
   let dn=null;c.addEventListener('pointerdown',e=>{dn=[e.clientX,orbitTo];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(dn)orbitTo=Math.max(-.7,Math.min(.7,dn[1]-(e.clientX-dn[0])*.006))});['pointerup','pointercancel'].forEach(k=>c.addEventListener(k,()=>dn=null));
   requestAnimationFrame(loop)}catch(e){console.warn(e);ok=false}return ok},
 size(){if(!R)return;const b=cvs.parentElement.getBoundingClientRect();W=Math.max(10,b.width);H=Math.max(10,b.height);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(part)part.material.uniforms.k.value=H*res/(2*Math.tan(.279))},
 hero(i){if(!ok)return;heroG=swap(heroG,MD.live(hero(lookOf(i),{item:'axe',back:1})),[-.95,0,1.75],[0,.62,0],1.14)},
 pet(id){if(!ok)return;petG=swap(petG,MD.live(MODELS[id]?MODELS[id]():MODELS.lamb()),[-2.35,0,2],[0,.5,0],.95)},
-vine(v){if(!ok||vineLvl.v===v)return;vineLvl.v=v;sd=7;vineG=swap(vineG,buildVine(v),[1.05,0,.35],0,1)},
+prepVine(v){if(!ok||nextV&&nextV.v===v&&nextV.q===quality)return;if(nextV)MD.unbake(nextV.g);sd=7;nextV={v,q:quality,g:buildVine(v)}},
+vine(v){if(!ok||vineLvl.v===v)return;vineLvl.v=v;let g;if(nextV&&nextV.v===v&&nextV.q===quality)g=nextV.g;else{sd=7;g=buildVine(v)}nextV=null;vineG=swap(vineG,g,[1.05,0,.35],0,1)},
 church(l){if(!ok||churchG&&churchG.userData.l===l)return;const c=MD.bake(MD.church(l));c.userData.l=l;churchG=swap(churchG,c,[-2.15,0,-3.7],[0,.3,0],.92)},
 friends(a){if(!ok)return;friendG.children.forEach(MD.unbake);friendG.clear();a.slice(0,quality>1?4:2).forEach((f,i)=>{const h=MD.live(hero(lookOf(f.look),{item:'sword'}));at(h,[[2.3,0,1.75],[.12,0,-1],[-2.9,0,-.5],[2.7,0,-.5]][i],[0,[-.6,.1,.6,-.3][i],0],.88);h.userData.ph=i*2;h.traverse(x=>x.castShadow=false);friendG.add(h)})},
 chop(cb,fast,o){if(paused){setTimeout(cb,230);return}if(!ok||still){cb&&cb();return}chopSp=fast?6.2:3.6;chopT=0;chopCb=cb;chopO=o||{c:'#9dffd8',n:1}},
@@ -120,12 +123,12 @@ spot:i=>{const f=arena&&arena.f[i];return f?API.where(90+f.position.x,2.05*f.sca
 endBattle(){mode='home';if(!ok)return;if(part)home.add(part);R.shadowMap.needsUpdate=true;home.visible=skyH.visible=true;if(skyB){scene.remove(skyB);skyB=null}if(arena){scene.remove(arena.g);MD.unbake(arena.g);arena=null}}};
 const ease=x=>x<.5?2*x*x:1-(2-2*x)**2/2;
 function bolt(s,c){const q=grp(m(S(.16),glow(c,3)),(()=>{const h=sprite(dotTex(),c,.9,1);h.scale.setScalar(1.5);return h})());q.children[0].castShadow=false;q.userData={s,t:0,c};q.position.set(-s*1.1,1.1,.4);arena.g.add(q);arena.fx.push(q)}
-let last=0,calm=false,paused=false,lastIn=0,hz=60,skipN=0;
+let nextV=null,drop=false,last=0,calm=false,paused=false,lastIn=0,hz=60,skipN=0;
 ['pointerdown','keydown','touchmove'].forEach(k=>addEventListener(k,()=>lastIn=performance.now(),{passive:true}));
 // 操作、砍樹、戰鬥時 60 格；閒置 30 格；開著選單 20 格；掛機太久沒碰 30 格
-function want(ts){const q=ts-lastIn;if(mode==='battle')return 60;if(calm)return q<1200?60:20;if(q<2500)return 60;if(chopT>=0||pool.flash.visible||pool.wave.visible||part.visible||lootG)return q<20000?60:30;return q<60000?30:20}
-let raf=0;function loop(ts){if(paused)return;raf=requestAnimationFrame(loop);if(document.hidden){last=ts;return}hz=want(ts);if(ts-last<(hz===60?10.5:hz===30?30:46))return;const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;const t=still?0:ts/1000;orbit+=(orbitTo-orbit)*.1;
-  fr++;if(hz===60&&raw<300){fpsA.push(raw);if(fpsA.length>=45){const a=fpsA.sort((x,y)=>x-y)[30];fpsA=[];if(a>19){if(res>.75){res=Math.max(.75,res*.84);R.setPixelRatio(res);API.size();if(comp){comp.setPixelRatio(res);comp.setSize(W,H)}}else if(!locked&&quality>0&&++slow>1){slow=0;quality--;applyQ()}}}}
+function want(ts){const q=ts-lastIn;if(mode==='battle')return 60;if(calm)return q<700?10:20;if(q<2500)return 60;if(chopT>=0||pool.flash.visible||pool.wave.visible||part.visible||lootG)return q<20000?60:30;return q<60000?30:20}
+let raf=0;function loop(ts){if(paused)return;raf=requestAnimationFrame(loop);if(document.hidden){last=ts;return}hz=want(ts);if(ts-last<(hz===60?10.5:hz===30?30:hz===20?46:95))return;const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;const t=still?0:ts/1000;orbit+=(orbitTo-orbit)*.1;
+  fr++;if(hz===60&&raw<300){fpsA.push(raw);if(fpsA.length>=45){const a=fpsA.sort((x,y)=>x-y)[30];fpsA=[];if(a>19)drop=true}}if(drop&&chopT<0&&!pool.flash.visible&&!lootG){drop=false;{if(res>.75){res=Math.max(.75,res*.84);R.setPixelRatio(res);API.size();if(comp){comp.setPixelRatio(res);comp.setSize(W,H)}}else if(!locked&&quality>0&&++slow>1){slow=0;quality--;applyQ()}}}
   if(quality&&(fr%(hz===60?quality>1?3:6:quality>1?6:12)===0||shake>.5&&fr%3===0))R.shadowMap.needsUpdate=true;
   stepParts(dt);
   if(mode==='home'){sun.position.set(-5,8,7);sun.target.position.set(0,0,0);const n=W/H,d=n<1.05?12.2/Math.max(.74,n):11.8,a=orbit+Math.sin(t*.25)*.035;cam.position.set(Math.sin(a)*d,2.85+Math.sin(t*.18)*.06,Math.cos(a)*d);if(shake>.05){cam.position.x+=Math.sin(ts*.09)*.035*shake;cam.position.y+=Math.cos(ts*.11)*.03*shake}cam.lookAt(0,1.86,0);

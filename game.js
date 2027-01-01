@@ -66,9 +66,26 @@ const allMsgs=()=>{const a=[];peers.forEach((p,id)=>{if(id!==uid)p.msgs.forEach(
 const say=()=>{const m=allMsgs().pop();setL($('#say'),[I('chat'),m?`<span><b>${esc(m.n)}</b> ${esc(m.x)}</span>`:'<span>'+(net==='on'?'和宗門的朋友打聲招呼吧':'目前是單人模式')+'</span>'])};
 // ---- 視窗 ----
 function openWin(title,fn,o={}){win={title,fn,o};draw();$('#mo').hidden=false;SC.calm=true}
-function draw(){const old=$('#mo .bd'),y=old?old.scrollTop:0;$('#mo').innerHTML=`<div class="win" role="dialog" aria-label="${win.title}"><header><h2>${win.title}</h2>${win.o.lock?'':'<button class="x" data-a="close" aria-label="關閉">✕</button>'}</header><div class="bd">${win.fn()}</div></div>`;$('#mo .bd').scrollTop=y;win.o.after&&win.o.after()}
+// 只更新有變的地方：圖片、按鈕和捲動位置都留在原處，按升級時畫面不會跳
+function morph(a,b){const A=a.childNodes,B=b.childNodes;let i=0;for(;i<B.length;i++){const x=A[i],y=B[i];if(!x){a.append(...[...B].slice(i));break}
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||x.id!==y.id){x.replaceWith(y.cloneNode(true));continue}
+    if(x.nodeType===3){if(x.data!==y.data)x.data=y.data;continue}if(x.nodeType!==1)continue;
+    for(const t of [...x.attributes])if(!y.hasAttribute(t.name))x.removeAttribute(t.name);for(const t of y.attributes)if(x.getAttribute(t.name)!==t.value)x.setAttribute(t.name,t.value);
+    if(x.id==='ch')continue;morph(x,y);
+    if(x.nodeName==='INPUT'){if(x!==document.activeElement)x.value=y.defaultValue;x.checked=y.defaultChecked}else if(x.nodeName==='SELECT'&&x!==document.activeElement)x.selectedIndex=Math.max(0,[...x.options].findIndex(o=>o.defaultSelected))}
+  while(a.childNodes.length>B.length)a.lastChild.remove()}
+const tpl=document.createElement('template');
+function draw(){const old=$('#mo .win');if(old&&old.dataset.t===win.title&&old.dataset.k===String(!!win.o.lock)){const bd=old.querySelector('.bd'),h=old.offsetHeight;tpl.innerHTML=win.fn();if(h>(+old.dataset.h||0)){old.dataset.h=h;old.style.minHeight=h+'px'}const y=bd.scrollTop;morph(bd,tpl.content);if(bd.scrollTop!==y)bd.scrollTop=y}
+  else $('#mo').innerHTML=`<div class="win" role="dialog" aria-label="${win.title}" data-t="${win.title}" data-k="${!!win.o.lock}"><header><h2>${win.title}</h2>${win.o.lock?'':'<button class="x" data-a="close" aria-label="關閉">✕</button>'}</header><div class="bd">${win.fn()}</div></div>`;
+  win.o.after&&win.o.after()}
+// 手指正在滑或剛滑完時先不更新，停下來再補
+let fing=0,slid=0,later=0;const touching=()=>fing>0||Date.now()-slid<350;
+addEventListener('touchstart',e=>fing=e.touches.length,{passive:true,capture:true});['touchend','touchcancel'].forEach(k=>addEventListener(k,e=>{fing=e.touches.length;if(!fing&&$('#mo .bd'))slid=Date.now()},{passive:true,capture:true}));addEventListener('scroll',()=>{slid=Date.now()},{passive:true,capture:true});
 function refresh(){if(win&&!win.o.still&&!$('#mo').hidden)draw()}
-function close(){$('#mo').hidden=true;$('#mo').innerHTML='';win=null;SC.calm=false}
+function soft(){if(!touching())return refresh();if(!later)later=setTimeout(()=>{later=0;soft()},400)}
+// 整個網頁固定不動，只有選單內容可以滑
+addEventListener('touchmove',e=>{if(e.touches.length>1||!e.cancelable)return;const t=e.target,b=t.closest&&(t.closest('#ch')||t.closest('.bd'));if(!(b&&b.scrollHeight>b.clientHeight+1)&&t.type!=='range')e.preventDefault()},{passive:false});
+function close(){$('#mo').hidden=true;$('#mo').innerHTML='';win=null;SC.calm=false;if(pendW){pendW=false;setTimeout(()=>{if(S&&S.pend&&!win&&!fightNow)showPend()},120)}}
 const pb=(a,b,t)=>`<div class="pb"><u style="width:${Math.min(100,a/b*100)}%"></u><span>${t||fmt(a)+' / '+fmt(b)}</span></div>`;
 const li=(img,b,sub,btn='',cls='')=>`<div class="li ${cls}">${img}<div><b>${b}</b><span class="mut">${sub}</span></div>${btn}</div>`;
 const bt=(a,t,v='',c='',dis)=>`<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}"${dis?' disabled':''}>${t}</button>`;
@@ -82,7 +99,7 @@ function cut(){if(busy){if(!autoOn)again=true;return}if(fightNow)return;if(S.pen
   busy=true;const ch=S.chain;ch.n++;S.chops++;day().chop++;const n=ch.n,end=n>ch.it.q,q=C.Q[n-1]||C.Q[7],up=C.gain(S,C.HIT_XP);if(end){S.pend=ch.it;S.chain=null}mark();
   SC.chop(()=>{float('+'+C.HIT_XP+' 經驗',.34,.62,'#aef5e4',17);if(up)levelUp(up);charge(n,q,end);if(navigator.vibrate)try{navigator.vibrate(end&&n>3?[20,30,40]:12)}catch(e){}
     const it=ch.it;if(end){SC.loot(C.SLOTS[it.s][0],q[1],it.q>=3);if(it.q>=5&&room)room.emit('cheer',{n:S.name,q:it.q,s:it.s}).catch(()=>{})}
-    setTimeout(()=>{busy=false;if(fightNow)return;if(!end){if(autoOn||again)cut();return}again=false;setTimeout(()=>charge(0),autoOn?60:500);if(autoOn)autoStep();else showPend()},end?(autoOn?70:680):autoOn?20:40)},autoOn,{c:q[1],n,end});main()}
+    setTimeout(()=>{busy=false;if(fightNow)return;if(!end){if(autoOn||again)cut();return}again=false;setTimeout(()=>charge(0),autoOn?60:500);if(autoOn)autoStep();else askPend()},end?(autoOn?70:680):autoOn?20:40)},autoOn,{c:q[1],n,end});main()}
 // 樹上的品質進度條
 let chgE=null;function charge(n,q,end){const e=$('#chg');if(eco&&n)return;if(!n){e.hidden=true;return SC.charge&&SC.charge(0)}if(!chgE){e.innerHTML='<div>'+'<i></i>'.repeat(8)+'</div><b></b><span>靈光未散，再砍一下！</span>';chgE=[...e.querySelectorAll('i')]}e.hidden=false;chgE.forEach((x,i)=>x.style.background=i<n?C.Q[i][1]:'');const b=e.children[1];b.textContent=end?'獲得【'+q[0]+'】':'第 '+n+' 下・'+q[0];b.style.color=q[1];e.children[2].style.visibility=end||autoOn?'hidden':'';b.animate&&b.animate([{transform:'scale(1.7)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:200,easing:'ease-out'});SC.charge&&SC.charge(n,q[1])}
 function levelUp(up){S.dew+=up*5;float(C.tierName(S.lv)+'！',.5,.3,'#ffe08a',26);toast(`升到 ${S.lv} 級（${C.tierName(S.lv)}），靈根點數 +${up}、靈露 +${up*5}`);if(C.capped(S))toast('可以渡劫了')}
@@ -91,12 +108,14 @@ const better=it=>pow(it)>pow();
 let autoN=null;
 const autoGo=ms=>setTimeout(()=>{if(autoOn&&!busy&&!fightNow&&!S.pend)cut()},ms);
 function autoStep(){const it=S.pend;if(!it)return autoGo(80);const b=better(it),a=S.auto;if(!autoN)autoN={n:0,up:0,best:-1,coin:0};autoN.n++;if(it.q>autoN.best)autoN.best=it.q;
-  if(a.mode==='ask'&&it.q>=a.q&&(!a.up||b)&&(!a.attr||a.attr in it.x)){ecoOff();main();return showPend()}
+  if(a.mode==='ask'&&it.q>=a.q&&(!a.up||b)&&(!a.attr||a.attr in it.x)){ecoOff();main();return askPend()}
   if(b){autoN.up++;wear()}else scrap();autoGo(90)}
 function autoStop(){if(!autoOn)return;ecoOff();autoOn=false;const n=autoN;autoN=null;main();if(n&&n.n)toast(`自動砍樹結束：砍了 ${n.n} 次，換上 ${n.up} 件，最好的是【${C.Q[Math.max(0,n.best)][0]}】`)}
 function wear(){const it=S.pend,o=S.gear[it.s],p=pow();S.gear[it.s]=it;S.pend=null;if(o)melt(o);const d=pow()-p;float('戰力'+(d>=0?'+':'')+fmt(d),.3,.5,d>=0?'#8dffa0':'#ff9d9d');mark(1);main()}
 function melt(it){S.coin+=C.coinOf(it)}
 function scrap(){melt(S.pend);S.pend=null;mark(1);main()}
+// 正在看別的選單時不蓋掉，等關掉選單再問
+let pendW=false;const askPend=()=>{if(win)pendW=true;else showPend()};
 function showPend(){const it=S.pend;if(!it||fightNow)return;openWin('砍到新裝備',()=>{const it=S.pend;if(!it)return'';const o=S.gear[it.s],d=pow(it)-pow();return itemBox(it,o)+(o?'<h3>目前裝備</h3>'+itemBox(o):'<p class="mut c">這一格還沒有裝備</p>')+`<p class="c serif" style="font-size:20px">戰力 <span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${fmt(Math.abs(d))}</span></p><div class="sp">${bt('scrap','分解','','r')}${bt('wear',o?'換上，分解舊的':'裝備','','g')}</div>`})}
 // ---- 戰鬥 ----
 function battle(o){close();const me={...stats(),sk:C.skills(S)},r=C.fight(me,{...o.foe.st,sk:o.foe.sk||[]},{rounds:o.rounds});fightNow={o,r,i:0,me};charge(0);
@@ -259,7 +278,7 @@ async function resync(){if(gone||!db||!uid||hold)return;hold=true;try{const g=aw
 let onceVisit=false;
 function onPlayers(q){peers=new Map(q.docs.map(d=>[d.id,norm(d.data()||{})]));{const by={};peers.forEach((p,id)=>{if(!p.rid)return;const o=by[p.rid];if(!o||id===uid||(o!==uid&&p.t>peers.get(o).t))by[p.rid]=id});[...peers].forEach(([id,p])=>{if(p.rid&&by[p.rid]!==id)peers.delete(id)})}if(!S||!S.lv)return;
   if(S.vineEnd)peers.forEach((p,id)=>{if(id!==uid&&S.vineTok&&p.help[uid]===S.vineTok&&!S.helped.includes(id)&&S.helped.length<8){S.helped.push(id);S.vineEnd-=Math.max(6e4,(S.vineEnd-now())*.1);toast(p.name+' 幫你灌溉了仙藤');mark(1)}});
-  SC.church(church().k);if(!fightNow)main();if(win&&win.title==='聊天')chat();else if(win&&!fightNow)refresh()}
+  SC.church(church().k);if(!fightNow)main();if(win&&win.title==='聊天')chat();else if(win&&!fightNow)soft()}
 const presence=()=>{if(room&&S)room.presence({id:uid,n:S.name,l:S.look}).catch(()=>{})};
 async function connect(){const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
   if(!window.claude||!claude.use){net='off';return null}
@@ -269,18 +288,19 @@ async function connect(){const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTim
   if(!cloudOK){if(net!=='view')net='off';return null}return sv}
 function live(){if(!subbed&&db&&uid){subbed=true;db.collection('players').limit(300).onSnapshot(onPlayers,()=>{subbed=false});
     db.doc('data/users/'+uid+'/save').onSnapshot(g=>{if(!S||!g.exists||g.metadata.fromCache||g.metadata.hasPendingWrites||hold)return;const c=g.data();if(over(c))return yieldTo();if(c.dev&&!c.ss&&c.dev!==DEV&&choose(S,c)===c)adopt(c)},()=>{})}
-  if(!room&&window.claude&&claude.use)claude.use('room').then(r=>{if(!r||room)return;room=r;presence();r.onPeers(c=>{const m=new Map();c.peers.forEach(p=>{if(p.kind!=='viewer'||p.isMe)return;const q=p.presence||{},id=String(p.by||q.id||p.peer);m.set(id,{name:String(q.n||'').slice(0,10),look:num(q.l,0,3)|0})});const ks=[...m].map(a=>a[0]+a[1].look).join(),old=[...online].map(a=>a[0]+a[1].look).join();if(ks!==old){m.forEach((v,k)=>{if(S&&!online.has(k)&&v.name)toast(v.name+' 來到山門')});online=m;SC.friends([...m.values()]);refresh()}},()=>{online=new Map()});
+  if(!room&&window.claude&&claude.use)claude.use('room').then(r=>{if(!r||room)return;room=r;presence();r.onPeers(c=>{const m=new Map();c.peers.forEach(p=>{if(p.kind!=='viewer'||p.isMe)return;const q=p.presence||{},id=String(p.by||q.id||p.peer);m.set(id,{name:String(q.n||'').slice(0,10),look:num(q.l,0,3)|0})});const ks=[...m].map(a=>a[0]+a[1].look).join(),old=[...online].map(a=>a[0]+a[1].look).join();if(ks!==old){m.forEach((v,k)=>{if(S&&!online.has(k)&&v.name)toast(v.name+' 來到山門')});online=m;SC.friends([...m.values()]);soft()}},()=>{online=new Map()});
     r.on('cheer',m=>{if(m.isMe)return;const d=m.data||{},q=C.Q[num(d.q,0,7)|0],s=C.SLOTS[num(d.s,0,11)|0];toast(String(d.n||'朋友').slice(0,10)+' 砍到【'+q[0]+'】'+s[1])},()=>{})}).catch(()=>{})}
 // 沒連上時在背景重試
 let booting=true,trying=false;async function retry(){if(gone||trying||cloudOK||!window.claude||booting)return;trying=true;try{if(!db||!uid){const sv=await connect();if(cloudOK){if(net==='off')net='on';if(sv){const c=choose(S,sv);if(c===sv)adopt(sv)}live();if(S){mark(2);main();flush()}}}else{await resync();if(cloudOK){live();presence();if(S){mark(2);flush()}}}}finally{trying=false;chip()}}
 // ---- 啟動 ----
 function enter(){if(S.v!==2||!S.gear)S=C.fresh(S.name||'同門弟子',0);if(!S.id)S.id=nid();if(!S.xv){const o=Math.round((5+S.lv)*(5+S.lv*1.1));S.xp=C.capped(S)?100:Math.min(99,Math.floor(S.xp/o*100));S.xv=1}C.gain(S,0);if(S.chain&&!S.chain.it)S.chain=null;const n=tick();SC.hero(S.look);SC.pet(S.pet);SC.vine(S.vine);SC.church(church().k);$('#ava').innerHTML=facePic(S.look);day();if(!S.plots.length)for(let i=0;i<6;i++)S.plots.push(C.plot(S.lv));mark(2);main();if(S.chain&&S.chain.n)charge(S.chain.n,C.Q[S.chain.n-1]);presence();if(n>20)toast('你不在的時候，靈露慢慢積起來了');flush();
-  if(onceVisit)return;onceVisit=true;if(moved)openWin('帶來另一份進度',()=>`<p class="c">連結裡是「<b>${esc(moved.name)}</b>」（${moved.lv} 級），<br>這裡已經有「<b>${esc(S.name)}</b>」（${S.lv} 級）。</p><p class="c mut">只能留一個，選了之後另一個會被取代。</p><div class="sp">${bt('keepmv','保留這裡的')}${bt('takemv','改用帶來的','','r')}</div>`,{still:1,lock:1});else if(OPEN&&!ACCT.linked()&&S.chops>0)setTimeout(()=>{if(!win&&!fightNow&&!autoOn)P.bindask()},1500);let k=0;setInterval(()=>{if(!S||gone||document.hidden||hold)return;if(eco){paintEco()}else if(autoOn&&S.eco!==false&&!fightNow&&!S.pend&&now()-lastTouch>6e4)ecoOn();if(waiting&&!fightNow&&!busy)adopt(waiting);const a=tick();if(autoOn&&!busy&&!fightNow&&!S.pend&&S.dew>0)cut();if(!fightNow&&!busy){if(a)main();vineBtn();const m=new Date();m.setHours(24,0,0,0);const e=$('#bc');if(e)e.textContent=clock(m-now());const v=$('#vt');if(v&&S.vineEnd)v.textContent=clock(S.vineEnd-now());document.querySelectorAll('.pt').forEach(e=>{const r=+e.dataset.e-now();if(r<=0)refresh();else e.textContent=clock(r)});day()}if(++k%5===0)flush();if(k%20===0&&!cloudOK)retry();chip()},1000);
+  if(onceVisit)return;onceVisit=true;if(moved)openWin('帶來另一份進度',()=>`<p class="c">連結裡是「<b>${esc(moved.name)}</b>」（${moved.lv} 級），<br>這裡已經有「<b>${esc(S.name)}</b>」（${S.lv} 級）。</p><p class="c mut">只能留一個，選了之後另一個會被取代。</p><div class="sp">${bt('keepmv','保留這裡的')}${bt('takemv','改用帶來的','','r')}</div>`,{still:1,lock:1});else if(OPEN&&!ACCT.linked()&&S.chops>0)setTimeout(()=>{if(!win&&!fightNow&&!autoOn)P.bindask()},1500);let k=0;setInterval(()=>{if(!S||gone||document.hidden||hold)return;if(eco){paintEco()}else if(autoOn&&S.eco!==false&&!fightNow&&!S.pend&&now()-lastTouch>6e4)ecoOn();if(waiting&&!fightNow&&!busy)adopt(waiting);if(S.vineEnd&&S.vineEnd-now()<6e5&&!touching())SC.prepVine(S.vine+1);const a=tick();if(autoOn&&!busy&&!fightNow&&!S.pend&&S.dew>0)cut();if(!fightNow&&!busy){if(a)main();vineBtn();const m=new Date();m.setHours(24,0,0,0);const e=$('#bc');if(e)e.textContent=clock(m-now());const v=$('#vt');if(v&&S.vineEnd)v.textContent=clock(S.vineEnd-now());document.querySelectorAll('.pt').forEach(e=>{const r=+e.dataset.e-now();if(r<=0)soft();else e.textContent=clock(r)});day()}if(++k%5===0)flush();if(k%20===0&&!cloudOK)retry();chip()},1000);
   addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();flush(true)}else resync().then(()=>{tick();main()})});addEventListener('pagehide',()=>{saveLocal();flush(true)})}
+function preFont(){try{const s=new Set();for(let l=1;l<=400;l++)for(const c of C.tierName(l))s.add(c);[C.Q.map(x=>x[0]),C.SLOTS.map(x=>x[1]),Object.values(C.PETS).map(x=>x[0]),Object.values(C.HEROES).map(x=>x[0]),C.RIDES,C.FRUIT.map(x=>x[0]),'升到級靈根點數露仙藤坐騎進階了可以渡劫餵果羈絆全屬性恭喜！，（）+0123456789%.'].flat().join('').split('').forEach(c=>s.add(c));const t=[...s].join('');['700 16px "Noto Sans TC"','900 16px "Noto Sans TC"','900 16px "Noto Serif TC"'].forEach(f=>document.fonts.load(f,t).catch(()=>{}))}catch(e){}}
 async function boot(d){d=d||{};draft=typeof d.draft==='string'?d.draft:'';const t=x=>$('#lt').textContent=x,w=()=>new Promise(r=>setTimeout(r));
   const con=connect();if(!window.THREE){t('3D 元件沒有載入，請重新整理');return}SC.init($('#c'));SC.vine(1);SC.church(0);
   const ks=['axe','grape','calendar','chest','book','trophy','gift','shop','scroll','locustking','candle','tower','invite','fruit','field','pearl','coin','oil','dew','chat','church','swords','mountain',...C.SLOTS.map(s=>s[0]),...Object.keys(C.PETS),'fox','crow','worm','locust','thorn','giant',0,1,2,3,4,5].map(k=>typeof k==='number'?'ride'+k:k);let i=0;const n=ks.length+20;
-  const pr=()=>{$('#lb u').style.width=Math.round(++i/n*100)+'%'};for(const k of ks){SC.pic(k);pr();if(i%4===0)await w()}for(const h in C.HEROES){heroPic(h);pr();await w()}for(let l=0;l<4;l++){facePic(l);lookPic(l);pr();pr();await w()}SC.donePics();SC.warm();
+  const pr=()=>{$('#lb u').style.width=Math.round(++i/n*100)+'%'};for(const k of ks){SC.pic(k);pr();if(i%4===0)await w()}for(const h in C.HEROES){heroPic(h);pr();await w()}for(let l=0;l<4;l++){facePic(l);lookPic(l);pr();pr();await w()}SC.donePics();SC.warm();setTimeout(preFont,2500);
   t('正在找你的存檔');let loc=null;try{loc=JSON.parse(localStorage.getItem('vine2'))}catch(e){}const sv=await (loc&&valid(loc.s)?Promise.race([con,new Promise(r=>setTimeout(()=>r(null),9000))]):con);con.then(()=>{booting=false;setTimeout(()=>{if(!cloudOK)retry();else if(S){live();resync().then(()=>{presence();chip();flush()})}},300)});
   if(d.s&&d.s.v===2)S=d.s;// 這台裝置的存檔：同一個帳號才用；訪客身分被瀏覽器清掉、雲端又沒有存檔時，也接回原本的角色
   if(loc&&valid(loc.s)&&(!loc.u||!uid||loc.u===uid||(!sv&&cloudOK&&OPEN&&!ACCT.linked()))&&(!S||loc.s.t>S.t))S=loc.s;if(sv){S=S&&loc&&sv.ss>(loc.ss||0)&&loc.ss?sv:choose(S,sv);if(S===sv)S=copyOf(sv)}

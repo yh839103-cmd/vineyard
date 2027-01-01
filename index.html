@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>葡萄仙宗</title>
 <meta name="description" content="3D 修仙放置養成遊戲，點開就能和朋友一起玩。"><meta property="og:title" content="葡萄仙宗"><meta property="og:description" content="砍仙藤、掉法寶、養靈寵、渡劫升級，和朋友合力打妖王。點開就能玩。"><meta name="theme-color" content="#0c1c2c">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
 :root{--plum:#122a3c;--plum2:#1d4256;--deep:#081420;--gold:#e9c06a;--gold2:#9a6f2a;--cream:#f7f0dd;--ink:#22303c;--wine:#b0352c;--mint:#2f9a78;--mute:#6b7178}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;width:100%}
 body{margin:0;color-scheme:light;background:#081420 radial-gradient(circle at 50% 20%,#1f4f66,#081420 70%);color:var(--cream);font:500 14px/1.45 "Noto Sans TC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fd0ff;outline-offset:2px}img{display:block;max-width:100%}
 .serif{font-family:"Noto Serif TC",serif;font-weight:900}[hidden]{display:none!important}
-#app{position:relative;width:100%;max-width:480px;height:100%;min-height:680px;margin:auto;display:flex;flex-direction:column;overflow:hidden;background:var(--plum);box-shadow:0 0 60px #0008;user-select:none;-webkit-user-select:none}
-#stage{position:relative;flex:1;min-height:300px;background:#7fc4d0}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#app{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;overflow:hidden;background:var(--plum);box-shadow:0 0 60px #0008;user-select:none;-webkit-user-select:none}
+#stage{position:relative;flex:1;min-height:0;background:#7fc4d0}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #top{position:absolute;inset:0 0 auto;padding:8px 10px 14px;display:grid;grid-template-columns:52px 1fr;gap:4px 9px;background:linear-gradient(#081420e0,#08142000);pointer-events:none}#top>*{pointer-events:auto}
 #ava{grid-row:span 2;width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:#2b5f78;overflow:hidden;box-shadow:0 0 0 2px var(--deep)}#ava img{transform:scale(1.12) translateY(3px)}
 .row{display:flex;align-items:center;gap:8px}#nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:44px;text-shadow:0 1px 3px #000}
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #stage,#panel{contain:layout paint}#panel{contain:layout}
 /* 視窗 */
 #mo{position:absolute;inset:0;z-index:20;background:#12061699;display:grid;place-items:center;padding:12px}.win{width:100%;max-height:100%;display:flex;flex-direction:column;color:var(--ink);background:var(--cream);border-radius:16px;background-image:radial-gradient(circle at 0 0,#d9c48c55 0 46px,#0000 47px),radial-gradient(circle at 100% 0,#d9c48c55 0 46px,#0000 47px),linear-gradient(#fbf6e6,#efe5cb);border:4px solid var(--gold);box-shadow:0 0 0 3px var(--deep),0 14px 40px #000a;overflow:hidden;animation:up .18s}@keyframes up{from{transform:translateY(20px);opacity:.4}}
-.win header{position:relative;flex:none;height:54px;display:grid;place-items:center;color:#ffe9b0;background:linear-gradient(90deg,#0f2c3e,#2a6f80 50%,#0f2c3e);border-bottom:4px solid var(--gold2)}.win header h2{margin:6px 0 0;font:900 21px "Noto Serif TC",serif}.x{position:absolute;right:8px;top:4px;width:44px;height:44px;font-size:26px;color:#fff}.win .bd{overflow-y:auto;padding:14px;flex:1;overscroll-behavior:contain}
+.win header{position:relative;flex:none;height:54px;display:grid;place-items:center;color:#ffe9b0;background:linear-gradient(90deg,#0f2c3e,#2a6f80 50%,#0f2c3e);border-bottom:4px solid var(--gold2)}.win header h2{margin:6px 0 0;font:900 21px "Noto Serif TC",serif}.x{position:absolute;right:8px;top:4px;width:44px;height:44px;font-size:26px;color:#fff}.win .bd{-webkit-overflow-scrolling:touch;touch-action:pan-y;font-variant-numeric:tabular-nums;min-height:0;overflow-y:auto;padding:14px;flex:1;overscroll-behavior:contain}
 .win h3{font-size:15px;margin:14px 0 7px;color:#1f5f70;display:flex;justify-content:space-between;align-items:center;gap:8px}.win h3:first-child{margin-top:0}.win p{margin:6px 0}.mut{color:var(--mute);font-size:13px}.c{text-align:center}.sp{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .li{display:flex;align-items:center;gap:10px;padding:8px 9px;margin-bottom:7px;background:#ece0c2;border-radius:10px}.li>img{width:44px;height:44px;object-fit:contain;flex:none}.li>div{flex:1}.li b{display:block}.li.me{background:#ffe9a8}.fa{width:44px;height:44px;border-radius:50%;background:#2b5f78;border:2px solid var(--gold);overflow:hidden;flex:none;position:relative}.on1{color:#2d7a44;font-weight:900}
 .att{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}.att div{display:flex;justify-content:space-between;border-bottom:1px solid #e2cda5;padding:2px 0}.att b{font-variant-numeric:tabular-nums}.att small{display:block;grid-column:1/-1;color:var(--mute);font-size:13px}.up{color:#2d7a44}.dn{color:#c02f46}
@@ -65,6 +65,7 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
 #load{position:absolute;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;background:linear-gradient(#0e3350,#3f93a4 60%,#ffd6a0);padding:20px}#load h1{margin:0;font:900 44px/1.05 "Noto Serif TC",serif;color:#ffe9b0;text-shadow:0 4px 0 #0c2b3a}#lb{width:220px;height:10px;border-radius:9px;background:#0005;overflow:hidden}#lb u{display:block;height:100%;width:8%;background:var(--gold);transition:width .3s}
 .nt{background:#ffe6ec;border:2px solid #d98a9c;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:13px}
 @media(max-width:400px){#curs{gap:4px}.cur{padding:1px 7px 1px 1px}#net{padding:0 6px}#pw{font-size:18px;padding:3px 12px 4px}}@media(max-height:760px){#chg{bottom:90px}#chg span{display:none}#chg b{font-size:17px}.cell{aspect-ratio:1/.8}#stage{min-height:285px}#ev{top:66px}}
+@media(max-height:655px){#gear{grid-auto-rows:46px}#gear .cell{aspect-ratio:auto;height:100%}#stage{min-height:255px}}@media(max-height:600px){#gear{grid-auto-rows:42px}#say{display:none}#act{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}.ft,#toast div{animation:none!important}}
 </style></head><body>
 <div id="app">
@@ -81,14 +82,14 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
  <div id="load"><h1>葡萄仙宗</h1><div id="lb"><u></u></div><span id="lt">正在開啟山門</span></div>
 </div>
 <script src="three.min.js"></script>
-<script src="post.js?v=12"></script>
+<script src="post.js?v=13"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=12"></script>
-<script src="net.js?v=12"></script>
-<script src="core.js?v=12"></script>
-<script src="models.js?v=12"></script>
-<script src="scene.js?v=12"></script>
-<script src="game.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="net.js?v=13"></script>
+<script src="core.js?v=13"></script>
+<script src="models.js?v=13"></script>
+<script src="scene.js?v=13"></script>
+<script src="game.js?v=13"></script>
 </body></html>
