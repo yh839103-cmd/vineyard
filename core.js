@@ -65,7 +65,8 @@ function stage(n){const boss=n%10===0,L=1+n*.8,m=1+n*.026,f=FOES[Math.floor((n-1
 function trial(i){const h=Math.max(0,i-8);return{name:(i>=20?'混沌':i>=9?'仙劫':'')+TRIALS[i%8],art:'giant',st:{...mk(10*(i+1),1.16+i*.37+h*TR[0],1.34,4+i*2.4),fd:h*TR[1],fr:Math.min(50,h*TR[2])},sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
 function tower(f){return{name:'塔靈・第'+f+'層',art:f%10===0?'giant':FOES[f%5][0],st:mk(3+f*1.1,1.05+f*.036,.95,Math.min(26,f*.3)),sk:[]}}
 const TR=[.12,1.5,1.2]; // 人仙境以後的劫難：品質倍率、最終增傷、最終減傷（每境）
-const need=()=>100,HIT_XP=10; // 每砍一下 10 經驗，滿 100 升一級
+// 每砍一下 10 經驗。凡境每級 100；人仙境 500 起，之後每個境界再多三成
+const need=lv=>{const t=Math.min(28,Math.floor(((lv||1)-1)/10));return t<9?100:Math.round(5*1.3**(t-9))*100},HIT_XP=10;
 const coinOf=it=>Math.round((8+it.l*1.1)*(1+it.q*.3));
 const vineCost=v=>Math.round(180*1.75**Math.min(v-1,13)*1.35**Math.max(0,v-14));
 const vineMin=v=>[0,1,4,12,30,60,120,200,300,420,540][v]||Math.min(1440,540+(v-10)*120);
@@ -73,7 +74,7 @@ const petCost=l=>Math.round(8*1.12**l+l*3);
 const rideCost=n=>1+Math.floor(n/8);
 const churchLv=sum=>{let k=0,s=0;while(k<30&&s+2000*1.5**k<=sum)s+=2000*1.5**k++;return{k,cur:Math.round(sum-s),need:Math.round(2000*1.5**k)}};
 const capped=S=>S.lv%10===0&&S.trial<S.lv/10;
-function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}if(capped(S))S.xp=Math.min(S.xp,100);return up}
+function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}if(capped(S))S.xp=Math.min(S.xp,need(S.lv));return up}
 function tierName(lv){return realm(Math.floor((lv-1)/10))+'・'+NUM[(lv-1)%10]+'階'}
 // 回合戰鬥，回傳每一步供畫面播放。A、B 可帶 sk 技能
 function fight(A,B,o={}){
@@ -118,6 +119,13 @@ function market(L,v=1,r=Math.random){const up=Math.max(0,Math.min(Q.length-6,Mat
     else if(k==='coin'){const m=g[1][Math.floor(r()*2)];o.n=(600+L*45)*m;o.c='pearl';o.p=Math.ceil(15*m*off)}
     else{o.n=g[1][Math.floor(r()*g[1].length)];o.c=k==='pearl'||r()<.5?'coin':'pearl';o.p=Math.max(1,Math.ceil(U[o.c][k]*o.n*off))}
     if(a.some(x=>x.k===k&&k!=='gear'&&(x.c===o.c||x.n===o.n)))continue;seen[k]=(seen[k]||0)+1;a.push(o)}return a}
-const api={FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+// 充值禮包（點數每天免費發，不收真錢）。代碼、名稱、點數、週期（d 每天／w 每週／o 一次）、次數、內容（依等級）、附贈裝備品質加成
+const CZ_DAY=200;
+const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],['d30','每日精進禮包',30,'d',1,L=>({dew:300,pearl:25,oil:12,coin:600+L*45})],
+ ['new','新手入門禮包',30,'o',1,L=>({dew:500,pearl:150,grape:60,invite:3})],
+ ['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
+ ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
+const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
+const api={CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
