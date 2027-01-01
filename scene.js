@@ -180,8 +180,8 @@ let raf=0;function loop(ts){if(paused)return;raf=requestAnimationFrame(loop);if(
       f.position.x+=s*Math.sin(p*3.14)*1.35;const u=f.userData;if(u.aR&&u.hold)u.aR.rotation.x=-.8-Math.sin(p*3.14)*1.6;
       if(e.k==='miss')o.position.x+=s*Math.sin(p*3.14)*.7;else if(p>.45){o.position.x+=s*Math.sin((p-.45)/.55*3.14)*.25;o.rotation.z=-s*Math.sin((p-.45)/.55*3.14)*.16;if(!e.b){e.b=1;shake=e.c?1.5:.5;burst(arena.g,[s*1.1,1.15,.7],e.c?'#ffd25a':e.i?'#ff8a6a':'#bff0ff',e.c?20:9,e.c?3.4:2.2)}}return p<1})}
   if(comp)comp.render(dt);else R.render(scene,cam)}
-function stepRaid(dt,t,ts,raw){const r=raid;if(!r)return;const b=r.b.userData,n=W/H,d=n<.62?20.5:n<1?18:16;sun.position.set(214,9,9);sun.target.position.set(220,0,0);
-  shake*=Math.exp(-raw/1000*6);r.hit*=Math.exp(-raw/1000*7);cam.position.set(220+orbit*6+Math.sin(t*.22)*.35+Math.sin(ts*.09)*.045*shake,5.1+Math.cos(ts*.11)*.04*shake,d*(1-punch*.03));cam.lookAt(220,n<.62?1.75:2.3,0);punch*=Math.exp(-raw/1000*9);
+function stepRaid(dt,t,ts,raw){const r=raid;if(!r)return;const b=r.b.userData,n=W/H,d=n<.57?20.5:n<1?23:18;sun.position.set(214,9,9);sun.target.position.set(220,0,0);
+  shake*=Math.exp(-raw/1000*6);r.hit*=Math.exp(-raw/1000*7);cam.position.set(220+orbit*6+Math.sin(t*.22)*.35+Math.sin(ts*.09)*.045*shake,5.1+Math.cos(ts*.11)*.04*shake,d*(1-punch*.03));cam.lookAt(220,n<.57?1.75:n<1?1.35:1.6,0);punch*=Math.exp(-raw/1000*9);
   r.boom+=raw/1000;const wn=r.warn,bo=r.boom<.7?1-r.boom/.7:0;
   b.body.position.y=.55+Math.sin(t*1.1)*.07;b.body.rotation.z=Math.sin(ts*.05)*.018*r.hit;b.body.rotation.x=-r.hit*.045+(r.weak?.16:0);b.body.scale.setScalar(1+bo*.05);b.head.rotation.set((r.weak?.3:0)+Math.sin(t*.9)*.04,Math.sin(t*.5)*.14,0);
   const up=wn?ease(Math.min(1,wn)):0;b.aL.rotation.set(-.55-up*2.1+bo*1.6,0,-.55-up*.35+Math.sin(t*1.2)*.05);b.aR.rotation.set(-.55-up*2.1+bo*1.6,0,.55+up*.35-Math.sin(t*1.2)*.05);b.halo.rotation.z=t*.25;b.ring.rotation.z=-t*(.5+up*4);b.ring.scale.setScalar(1+up*.12+Math.sin(t*1.6)*.02);
