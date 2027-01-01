@@ -90,7 +90,7 @@ function total(S,swap,church=0){let ascM=1;
   const v=S.day&&S.day.verse;if(v!=null&&v>=0)pc[KEYS[v%4]]+=VQ[v]||6;
   if(pl&&S.pr&&S.pr[S.pet])S.pr[S.pet].forEach((n,i)=>{if(n&&pl>=RUNE_LV[i])add(n.k,n.v)});
   BONDS.forEach(b=>{const m=bondMul(S,b);if(m)for(const k in b[2])add(k,b[2][k]*m)});
-  const fs=S.fruits.reduce((a,b)=>a+b,0);FMARK.forEach(m=>{if(fs>=m[0])for(const k in m[1])add(k,m[1][k])});
+  const fs=S.fruits.reduce((a,b)=>a+b,0);x.fd+=fs*FFIN;x.fr+=fs*FFIN;FMARK.forEach(m=>{if(fs>=m[0])for(const k in m[1])add(k,m[1][k])});
   if(S.rg){TACK.forEach((a,i)=>pc[a[1]]+=S.rg[i]*.3);x.fr+=tackSet(S)}
   if(S.tu&&S.tl&&S.tl[S.tu]&&TITLES[S.tu])for(const k in TITLES[S.tu][2])add(k,TITLES[S.tu][2][k]);
   if(S.so){const n=Object.keys(S.so).filter(k=>OUTFIT[k]).length;KEYS.forEach(k=>pc[k]+=n*1.5)}
@@ -114,6 +114,7 @@ const TR=[.12,1.5,1.2]; // 人仙境以後的劫難：品質倍率、最終增�
 // 每砍一下 10 經驗。凡境每級 100；聖人境 500 起，之後每個境界再多約兩成半
 // ---- 飛升 ----
 // 340 級（無上境圓滿）後選擇：飛升進入九重天，每重十層；或留在人間。九重天每天能吸收的修為有上限
+const FFIN=.2; // 靈根每 1 級：最終增傷、最終減傷各 +0.2%
 const TOP=340,HVN='一二三四五六七八九',HMAX=TOP+90,heaven=lv=>Math.max(0,Math.min(8,Math.floor((lv-TOP-1)/10))),hNeed=lv=>Math.round(20*1.35**heaven(lv))*1000,xeCap=S=>Math.round(40*1.18**heaven(Math.max(TOP+1,S.lv)))*1000,ascReady=S=>S.lv>=TOP&&S.trial>=TOP/10&&!S.asc,ASC={pc:30,per:5,fd:10,fr:5,gift:{pearl:1000,dew:2000,grape:300,oil:80},stay:{pearl:300,dew:1500,ess:150}};
 const need=lv=>{if(lv>TOP)return hNeed(lv);const t=Math.min(TIERS.length-1,Math.floor(((lv||1)-1)/10));return t<9?100:Math.round(5*1.24**(t-9))*100},HIT_XP=10;
 const coinOf=it=>Math.round((8+it.l*1.1)*(1+it.q*.3));
@@ -202,6 +203,6 @@ const rlGain=(f,b)=>{const boss=f%5===0;return{ess:Math.round((14+3*Math.min(f,1
 const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pearl:120,dew:300},lose:{pearl:60,dew:200}};
 // 飛升淬鍊：品質升一階，四維照品質倍率放大，特殊屬性也跟著變強
 function upQ(it){const q=Math.min(Q.length-1,it.q+1);if(q===it.q)return it;const k=Q[q][2]/Q[it.q][2],o={...it,q,x:{}};KEYS.forEach(x=>o[x]=Math.round(it[x]*k));for(const x in it.x)o.x[x]=+Math.min(999,it.x[x]*(q+1)/(it.q+1)).toFixed(1);return o}
-const api={taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
