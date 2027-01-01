@@ -18,6 +18,12 @@ window.SFX={get on(){return on},set(v){on=!!v;try{localStorage.setItem('vineSnd'
  swing(soft){if(!ready())return;hiss(ac.currentTime,.13,soft?.05:.13,1100,.7)},
  up(){if(!ready())return;boot();const t=ac.currentTime;[0,7,12].forEach((x,i)=>tone(hz(x),hz(x),t+i*.06,.28,.17,'triangle'))},
  coin(){if(!ready())return;boot();const t=ac.currentTime;[12,19,24].forEach((x,i)=>tone(hz(x),hz(x),t+i*.05,.2,.12,'sine'))},
+ // 戰鬥：刀擊、施法、護盾與回血、爆裂、終結
+ slash(big,soft){if(!ready())return;boot();const t=ac.currentTime,v=soft?.6:1;hiss(t,.05,.5*v,big?3400:2600,1.1);hiss(t+.008,big?.17:.1,(big?.5:.3)*v,900,.9);tone(big?210:170,big?42:60,t,big?.24:.13,(big?.95:.5)*v);if(big){tone(1250,620,t+.005,.13,.16*v,'square');tone(95,34,t+.02,.34,.6*v)}else tone(880+Math.random()*160,520,t,.05,.07*v,'triangle')},
+ cast(){if(!ready())return;boot();const t=ac.currentTime;tone(260,1040,t,.26,.16,'triangle');tone(390,1560,t+.03,.24,.09,'sine');hiss(t,.28,.14,2200,.6)},
+ guard(heal){if(!ready())return;boot();const t=ac.currentTime;(heal?[12,16,19,24]:[7,12,19]).forEach((x,i)=>tone(hz(x),hz(x),t+i*.045,.34,.1,heal?'sine':'triangle'))},
+ boom(){if(!ready())return;boot();const t=ac.currentTime;tone(150,30,t,.42,1);hiss(t,.26,.6,700,.6);hiss(t,.07,.5,3200,.8)},
+ ko(){if(!ready())return;boot();const t=ac.currentTime;tone(120,26,t,.75,1);hiss(t,.35,.7,500,.5);hiss(t,.06,.6,3600,.9);[0,7,12,19].forEach((x,i)=>tone(hz(x)/2,hz(x)/2,t+.16+i*.07,.6,.12,'triangle'))},
  hit(big){if(!ready())return;boot();const t=ac.currentTime;tone(big?190:150,45,t,big?.22:.14,big?.9:.55);hiss(t,big?.1:.06,big?.5:.3,1500,.8)}};
 })();
 // 背景音樂：原創曲，平常一首、打仙王和宗門戰一首。用到才下載；切到背景或鎖定就停
