@@ -169,7 +169,7 @@ const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],[
  ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
 const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
 // 掛機收益：每小時產量看等級和冒險進度；最多存 12 小時，聖人境起每境多 1 小時
-const IDLE={cap:12,min:600,packs:[[4,6,1],[12,3,.9],[24,2,.8]]};
+const IDLE={cap:12,min:600,packs:[[4,2,1],[12,1,.9],[24,1,.8]]};
 const idleCap=S=>Math.min(24,IDLE.cap+Math.max(0,Math.floor((S.lv-1)/10)-8));
 function idleRate(S){const L=S.lv,k=1+Math.min(1,(S.stage||1)*.004);return{xp:(20+need(L)*.06)*k,dew:(60+L*.8)*k,coin:(200+L*60)*k,grape:(3+L*.12)*k,oil:(1+L*.04)*k,pearl:1+L*.015,ess:S.ar&&Object.keys(S.ar).length?(3+L*.06)*k:0}}
 // 神遊太虛：花仙玉直接拿幾小時收益；等級越高越貴，當天同一種買越多次越貴
