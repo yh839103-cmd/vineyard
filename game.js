@@ -29,7 +29,7 @@ async function plInit(){if(!S||!S.id||plBusy)return;plBusy=true;const id=S.id,st
   const all=[...plL,...a,...(c&&c.id===id&&Array.isArray(c.a)?c.a:[])],seen={};if(c&&c.id===id&&c.b&&(c.st||0)>=lt){last=c.b;lt=c.st||0}
   plL=all.filter(x=>x&&x.t&&PLK.includes(x.k)).sort((x,y)=>y.t-x.t).filter(x=>{const k=x.t+x.k+x.w;return seen[k]?false:seen[k]=1}).slice(0,120);
   if(last)for(const k of ['pearl','cz']){const d=start[k]-(last[k]||0);if(d)plAdd(k,d,start[k],st0<lt-500?PLX:'未記錄到的變動')}plBusy=false;plDirty=true;plKeep();plSend(1)}
-async function plSend(f){if(!plDirty||!S||gone||!cloudOK||!OPEN||!ACCT.log||(!f&&now()-plAt<25e3))return;plDirty=false;plAt=now();if(!await ACCT.log.set({id:S.id,name:S.name,st:S.t,b:plB,a:plL.slice(0,100)}))plDirty=true}
+let plDew=-1;async function plSend(f){if(S&&S.lv&&plB&&Math.floor(S.dew)!==plDew&&now()-plAt>6e4)plDirty=true;if(!plDirty||!S||gone||!cloudOK||!OPEN||!ACCT.log||(!f&&now()-plAt<25e3))return;plDirty=false;plAt=now();plDew=Math.floor(S.dew);if(!await ACCT.log.set({dw:plDew,dt:now(),ch:S.chops||0,id:S.id,name:S.name,st:S.t,b:plB,a:plL.slice(0,100)}))plDirty=true}
 const mark=p=>{S.t=now();plLog();dirtyS=true;if(p)dirtyP=Math.max(dirtyP,p);if(!lsT)lsT=setTimeout(saveLocal,1200)};
 let lsT=0,gone=false,SS=0;const saveLocal=()=>{clearTimeout(lsT);lsT=0;if(S&&!gone)try{localStorage.setItem('vine2',JSON.stringify({u:uid,s:S,ss:SS}))}catch(e){}};
 // gone：這一頁已經交出角色，之後什麼都不寫。SS：第幾次開啟，數字大的才是現在在玩的
