@@ -6,9 +6,15 @@
       "$uid": {
         ".write": "auth != null && (auth.uid === $uid || (auth.uid === 'ADMIN_UID' && !newData.exists()))",
         ".validate": "newData.hasChildren(['j', 't'])",
-        "j": { ".validate": "newData.isString() && newData.val().length < 20000" },
-        "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
-        "$other": { ".validate": false }
+        "j": {
+          ".validate": "newData.isString() && newData.val().length < 20000"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "saves": {
@@ -16,19 +22,33 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['j', 't'])",
-        "j": { ".validate": "newData.isString() && newData.val().length < 60000" },
-        "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
-        "$other": { ".validate": false }
+        "j": {
+          ".validate": "newData.isString() && newData.val().length < 60000"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "online": {
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
-        "p": { ".validate": "newData.isString() && newData.val().length < 500" },
-        "c": { ".validate": "newData.isString() && newData.val().length < 300" },
-        "ct": { ".validate": "newData.isNumber() && newData.val() <= now" },
-        "$other": { ".validate": false }
+        "p": {
+          ".validate": "newData.isString() && newData.val().length < 500"
+        },
+        "c": {
+          ".validate": "newData.isString() && newData.val().length < 300"
+        },
+        "ct": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "mail": {
@@ -37,9 +57,15 @@
         "$id": {
           ".write": "auth != null && auth.uid === 'ADMIN_UID'",
           ".validate": "newData.hasChildren(['j', 't'])",
-          "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
-          "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
-          "$other": { ".validate": false }
+          "j": {
+            ".validate": "newData.isString() && newData.val().length < 6000"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       },
       "u": {
@@ -49,9 +75,15 @@
           "$id": {
             ".write": "auth != null && auth.uid === 'ADMIN_UID'",
             ".validate": "newData.hasChildren(['j', 't'])",
-            "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
-            "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
-            "$other": { ".validate": false }
+            "j": {
+              ".validate": "newData.isString() && newData.val().length < 6000"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }
@@ -60,9 +92,31 @@
       ".read": "auth != null",
       ".write": "auth != null && auth.uid === 'ADMIN_UID'",
       ".validate": "newData.hasChildren(['j', 't'])",
-      "j": { ".validate": "newData.isString() && newData.val().length < 6000" },
-      "t": { ".validate": "newData.isNumber() && newData.val() <= now" },
-      "$other": { ".validate": false }
+      "j": {
+        ".validate": "newData.isString() && newData.val().length < 6000"
+      },
+      "t": {
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "logs": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'ADMIN_UID')",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['j', 't'])",
+        "j": {
+          ".validate": "newData.isString() && newData.val().length < 20000"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

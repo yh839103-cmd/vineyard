@@ -13,7 +13,7 @@ const login=()=>me?Promise.resolve(me):going||(going=(async()=>{try{await wait(f
 let seen=false;const watch=()=>{if(seen)return;seen=true;auth.onAuthStateChanged(x=>{if(!own&&me&&(!x||x.uid!==me.uid)&&window.onAcctSwap)window.onAcctSwap()})};
 // 帳號密碼：帳號轉成只在這個遊戲使用的代號，不是真的信箱
 const DOM='@vineyard.'+(cfg.authDomain||'local'),mail=id=>id.toLowerCase()+DOM,pwCode=e=>{why=String(e&&e.code||e);return/already-in-use|provider-already/.test(why)?'taken':/wrong-password|user-not-found|invalid-credential|invalid-login/.test(why)?'wrong':/weak/.test(why)?'weak':/too-many/.test(why)?'many':/recent/.test(why)?'recent':/network|timeout/.test(why)?'net':'fail'};
-const soon=p=>wait(p,2500,'slow').catch(()=>{}),leave=()=>Promise.all([mine&&soon(mine.onDisconnect().cancel()),mine&&soon(mine.remove()),me&&me.isAnonymous&&soon(base.ref('players/'+me.uid).remove())]);
+const soon=p=>wait(p,2500,'slow').catch(()=>{}),leave=()=>Promise.all([mine&&mine.off('value'),mine&&soon(mine.onDisconnect().cancel()),mine&&soon(mine.remove()),me&&me.isAnonymous&&soon(base.ref('players/'+me.uid).remove())]);
 const bad=e=>(why=String(e&&(e.code||e.message)||e).slice(0,80),{code:/permission/i.test(String(e&&(e.code||e.message)))?'invalid_argument':'unavailable',message:String(e)});
 // 資料以 JSON 字串存放，避免資料庫改動空物件與數字鍵
 const at=p=>base.ref(p.startsWith('players/')?p:'saves/'+p.split('/')[2]);
@@ -24,7 +24,7 @@ const db={doc:p=>({get:()=>at(p).once('value').then(s=>snap(s.key,s.val()),e=>{t
  collection:name=>({limit:n=>({onSnapshot(f,err){const q=base.ref(name).orderByChild('t').limitToLast(Math.min(n,100)),h=q.on('value',s=>{const docs=[];s.forEach(c=>{const x=snap(c.key,c.val());if(x.exists)docs.push(x)});f({docs,metadata:{fromCache:false}})},e=>err&&err(bad(e)));return()=>q.off('value',h)}})})};
 const user={id:async()=>(await login()).uid,can:async()=>null};
 let mine=null,lastP='{}';
-const room={presence:async d=>{lastP=JSON.stringify(d);if(!mine){mine=base.ref('online/'+me.uid);base.ref('.info/connected').on('value',s=>{if(s.val()){mine.onDisconnect().remove().catch(()=>{});mine.set({p:lastP}).catch(()=>{})}})}else await mine.update({p:lastP})},
+const room={presence:async d=>{lastP=JSON.stringify(d);if(!mine){mine=base.ref('online/'+me.uid);mine.on('value',s=>{if(!s.exists()&&mine&&!own&&auth.currentUser&&auth.currentUser.uid===me.uid&&!window.GONE)mine.set({p:lastP}).catch(()=>{})},()=>{});base.ref('.info/connected').on('value',s=>{if(s.val()){mine.onDisconnect().remove().catch(()=>{});mine.set({p:lastP}).catch(()=>{})}})}else await mine.update({p:lastP})},
  onPeers(f){base.ref('online').on('value',s=>{const peers=[];s.forEach(c=>{let p={};try{p=JSON.parse(c.val().p)||{}}catch(e){}peers.push({peer:c.key,by:c.key,kind:'viewer',isMe:c.key===me.uid,presence:p})});f({peers})},()=>{})},
  emit:async(_,d)=>{if(mine)await mine.update({c:JSON.stringify(d),ct:firebase.database.ServerValue.TIMESTAMP})},
  on(_,f){const seen={};let ready=false;setTimeout(()=>ready=true,3000);const h=c=>{const v=c.val()||{};if(v.ct&&seen[c.key]!==v.ct){seen[c.key]=v.ct;if(ready&&v.c)try{f({isMe:c.key===me.uid,data:JSON.parse(v.c)})}catch(e){}}};base.ref('online').on('child_added',h,()=>{});base.ref('online').on('child_changed',h,()=>{})}};
@@ -44,6 +44,13 @@ window.ACCT={get why(){return why},
  // 改用 Google 帳號原有的進度；那邊若沒有存檔，就把目前的進度帶過去
  async use(){own=true;try{await leave();const u=(await auth.signInWithCredential(cred)).user,s=await wait(base.ref('saves/'+u.uid).once('value'),15000,'timeout').catch(()=>({exists:()=>true}));return{uid:u.uid,has:s.exists()}}catch(e){own=false;why=String(e&&e.code||e);return null}}};
 // 先把登入元件載好：手機瀏覽器只允許「按下的瞬間」開視窗，臨時載入會太慢而被擋
+// 收支明細：自己寫、自己和管理員看
+window.ACCT.log={get:async()=>{if(!on||!me)return null;try{return read((await wait(base.ref('logs/'+me.uid).once('value'),8000,'slow')).val())}catch(e){return null}},set:async o=>{if(!on||!me)return true;try{await wait(base.ref('logs/'+me.uid).set({j:JSON.stringify(o),t:firebase.database.ServerValue.TIMESTAMP}),15000,'slow');return true}catch(e){return/permission/i.test(String(e&&(e.code||e.message)))}}};
+// 接手：如果同一個帳號正在別的地方玩，先請那邊把最新進度存好，再讀存檔
+window.ACCT.claim=async dev=>{if(!on||!me)return false;const o=base.ref('online/'+me.uid),q=base.ref('saves/'+me.uid);try{const [s,sv,of]=await wait(Promise.all([o.once('value'),q.child('t').once('value'),base.ref('.info/serverTimeOffset').once('value')]),5000,'slow');
+  // 沒有別人在線，而且 90 秒內沒有存檔，就不用等
+  if(!s.exists()&&!(sv.val()>Date.now()+(of.val()||0)-9e4))return false;
+  return await new Promise(res=>{let t0,got=false;const h=q.on('value',s=>{const v=s.val(),t=v&&v.t;if(!got){got=true;t0=t;o.update({c:JSON.stringify({y:dev}),ct:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}else if(t!==t0)done(true)},()=>done(false)),k=setTimeout(()=>done(false),2200);function done(x){clearTimeout(k);q.off('value',h);res(x)}})}catch(e){return false}};
 // 郵件與伺服器設定：只讀，寫入只有管理員可以（由資料庫規則把關）
 window.ACCT.feed=f=>{if(!on||!me)return;const one=(k,p)=>base.ref(p).on('value',s=>{const o={};s.forEach(c=>{const d=read(c.val());if(d)o[c.key]=d});f(k,o)},()=>{});one('all','mail/all');one('me','mail/u/'+me.uid);base.ref('cfg').on('value',s=>f('cfg',read(s.val())||{}),()=>{})};
 window.ACCT.warm=async()=>{if(!on)return'off';try{const d=auth._delegate||auth,r=d._popupRedirectResolver;if(r&&r._initialize){await r._initialize(d);return'ready'}return'none'}catch(e){return String(e&&e.code||e)}};
