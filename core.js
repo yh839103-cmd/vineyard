@@ -160,9 +160,11 @@ function market(L,v=1,r=Math.random){const up=Math.max(0,Math.min(Q.length-6,Mat
     if(a.some(x=>x.k===k&&k!=='gear'&&(x.c===o.c||x.n===o.n)))continue;seen[k]=(seen[k]||0)+1;a.push(o)}return a}
 // 充值禮包（點數每天免費發，不收真錢）。代碼、名稱、點數、週期（d 每天／w 每週／o 一次）、次數、內容（依等級）、附贈裝備品質加成
 const CZ_DAY=200;
-const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],['d30','每日精進禮包',30,'d',1,L=>({dew:300,pearl:25,oil:12,coin:600+L*45})],
+const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],['d30','每日精進禮包',30,'d',1,L=>({dew:300,pearl:25,oil:12,coin:600+L*45})],['dess','每日精華禮包',30,'d',1,L=>({ess:200,pearl:10})],
  ['new','新手入門禮包',30,'o',1,L=>({dew:500,pearl:150,grape:60,invite:3})],
  ['ast','安鎧助手',648,'o',1,L=>({pearl:300,dew:600}),null,{ast:1},'永久最終增傷 +5%、最終減傷 +5%'],['drake','龍寶降世禮包',648,'o',1,L=>({grape:200,pearl:200}),null,{pet:'drake'},'限定靈獸「雲霄龍寶」，擁有就最終增傷 +3%'],
+ ['tpag','玲瓏塔降世禮包',648,'o',1,L=>({ess:500,pearl:200}),null,{art:'tpag'},'限定法寶「九霄玲瓏塔」，直接 10 級'],
+ ['rl','秘境探險禮包',68,'w',2,L=>({ess:600}),null,{rt:2,w:1},'今天秘境次數 +2'],['star','法寶升星禮包',128,'w',2,L=>({ess:300}),null,{sh:15,w:1},'本命法寶碎片 ×15'],
  ['chop','豪砍禮包',98,'w',3,L=>({dew:1000})],['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
  ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
 const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
