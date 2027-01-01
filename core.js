@@ -168,6 +168,12 @@ const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],[
  ['chop','豪砍禮包',98,'w',3,L=>({dew:1000})],['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
  ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
 const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
+// 掛機收益：每小時產量看等級和冒險進度；最多存 12 小時，聖人境起每境多 1 小時
+const IDLE={cap:12,min:600,packs:[[4,6,1],[12,3,.9],[24,2,.8]]};
+const idleCap=S=>Math.min(24,IDLE.cap+Math.max(0,Math.floor((S.lv-1)/10)-8));
+function idleRate(S){const L=S.lv,k=1+Math.min(1,(S.stage||1)*.004);return{xp:(20+need(L)*.06)*k,dew:(60+L*.8)*k,coin:(200+L*60)*k,grape:(3+L*.12)*k,oil:(1+L*.04)*k,pearl:1+L*.015,ess:S.ar&&Object.keys(S.ar).length?(3+L*.06)*k:0}}
+// 神遊太虛：花仙玉直接拿幾小時收益；等級越高越貴，當天同一種買越多次越貴
+const idlePrice=(S,i,n)=>Math.ceil((24+S.lv*.5)*IDLE.packs[i][0]*IDLE.packs[i][2]*(1+n*.25)/5)*5;
 // 宗門戰：時間（秒）、每人基本次數、獎勵
 // ---- 秘境 ----
 // 機緣：名稱、品階(1靈 2玄 3仙)、圖示、說明、效果；u 表示只能拿一次
@@ -184,6 +190,6 @@ function rlMe(t,sk,b,hp){const o=rlSum(b),m={...t};KEYS.forEach(k=>m[k]=Math.max
 function rlFoe(t,f,b){const boss=f%5===0,o=rlSum(b),z=Math.max(0,f-10),d0=t.atk*t.atk/(t.atk+t.def*2)*(1+(t.fd||0)/100)*(1+((t.crit||0)*.5+(t.combo||0)*.7+(t.counter||0)*.3)/100),hp=d0*(2.3+f*.42+f*f*.03)*(1+z*z*.006)*(boss?1.5:1),q=t.hp*(.05+f*.0075+f*f*.00022)*(1+z*z*.004)*(1+(t.heal||0)*.02)*(boss?1.15:1)*(1+(o.foe||0)/100)/(1-Math.min(FCAP.fr||60,t.fr||0)/100),x=(q+Math.sqrt(q*q+8*t.def*q))/2,F=FOES[(f-1)%5],st={hp:Math.round(hp),atk:Math.round(x),def:Math.round(t.def*.9),spd:Math.round(t.spd*(.8+f*.02)),fd:0,fr:0};SK.forEach(k=>{st[k]=k==='heal'?0:Math.min(30,3+f*.5);st['r_'+k]=Math.min(45,(t[k]||0)*.35+f*.6)});return{boss,name:boss?['噬靈妖王','玄冥獸王','九幽魔君','焚骨天魔','混沌古神'][(f/5-1)%5]:F[1],art:boss?['giant','locustking'][(f/5)%2]:F[0],st,sk:boss?[{n:'妖力爆發',e:4,t:'dmg',v:1.6}]:[],land:Math.floor((f-1)/5)%8}}
 const rlGain=(f,b)=>{const boss=f%5===0;return{ess:Math.round((14+3*Math.min(f,15))*(boss?2.2:1)*(1+(rlSum(b).ess||0)/100)),sh:boss?Math.min(5,1+f/5):0}};
 const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pearl:120,dew:300},lose:{pearl:60,dew:200}};
-const api={ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
