@@ -2,10 +2,14 @@
 (function(g){
 const SLOTS=[['helmet','束髮玉冠'],['breast','護心寶甲'],['belt','靈玉腰帶'],['shoes','踏雲靴'],['shield','玄龜盾'],['sword','青鋒飛劍'],['staff','銀絲拂塵'],['cloak','流雲道袍'],['lamp','琉璃魂燈'],['harp','七弦古琴'],['cross','雙魚玉佩'],['scroll','五行符籙']];
 // 品質：名稱、顏色、數值倍率
-const Q=[['凡器','#8b8f98',1],['良器','#4f9f63',1.22],['靈器','#3a86d0',1.5],['寶器','#9159d6',1.85],['玄器','#e08a2a',2.3],['地器','#d23f4c',2.9],['天器','#dcb52a',3.7],['神器','#25bdb6',4.8]];
+const Q=[['凡器','#8b8f98',1],['良器','#4f9f63',1.22],['靈器','#3a86d0',1.5],['寶器','#9159d6',1.85],['玄器','#e08a2a',2.3],['地器','#d23f4c',2.9],['天器','#dcb52a',3.7],['神器','#25bdb6',4.8],
+  ['仙器','#5f6df0',6.2],['聖器','#e0559b',8],['帝器','#6fae1a',10.4],['道器','#7f93b8',13.5]];
 const SEC=[['crit','暴擊','攻擊有機率造成高額傷害'],['combo','連擊','攻擊後有機率再攻擊一次'],['dodge','閃避','有機率完全避開攻擊'],['counter','反擊','被攻擊時有機率還手'],['heal','吸血','把造成的傷害一部分轉為血量'],['stun','擊暈','攻擊有機率讓對方停一回合']];
 const SK=SEC.map(s=>s[0]),KEYS=['hp','atk','def','spd'],KN={hp:'血量',atk:'攻擊',def:'防禦',spd:'敏捷'};
 SEC.forEach(s=>{KN[s[0]]=s[1];KN['r_'+s[0]]='抗'+s[1]});
+// 最終增傷、最終減傷：所有傷害算完之後才乘上去
+const FIN=['fd','fr'],FCAP={fd:200,fr:60};KN.fd='最終增傷';KN.fr='最終減傷';
+const finX=(it,r)=>{if(it.q>=5)it.x[FIN[Math.floor(r()*2)]]=+(rnd(.8,1.6,r)*(it.q-4)*.5).toFixed(1);return it};
 const FRUIT=[['木','hp',2],['火','crit',1],['土','def',2],['雷','counter',1],['水','heal',.6],['金','atk',2],['光','combo',1],['冰','dodge',.8],['風','spd',2]];
 // 動物同伴：名稱、解鎖關卡、主加成、副屬性、技能名
 const PETS={lamb:['月兔','1','hp','heal','月華一躍'],dove:['仙鶴',10,'spd','dodge','鶴羽紛飛'],donkey:['靈鹿',20,'def','counter','靈角衝撞'],fish:['錦鯉',35,'hp','stun','躍浪'],camel:['玄龜',50,'def','combo','山岳壓頂'],lion:['麒麟',80,'atk','crit','麒麟真火']};
@@ -13,7 +17,11 @@ const PETS={lamb:['月兔','1','hp','heal','月華一躍'],dove:['仙鶴',10,'sp
 const HEROES={david:['陸青鋒',2,'御劍訣',4,'dmg',1.6,'atk'],esther:['蘇晚棠',2,'玉屏護體',5,'shield',.14,'def'],moses:['玄滄真人',3,'斷海訣',6,'dmg',2.6,'atk'],daniel:['聞人靜',1,'鎮魂鈴',6,'stun',1,'spd'],deborah:['葉紅綃',1,'飛花令',4,'dmg',1.3,'atk'],joseph:['藥無塵',2,'回春丹',5,'heal',.12,'hp'],ruth:['阿禾',0,'甘霖術',5,'heal',.08,'hp'],samson:['岳撼山',3,'崩山拳',7,'dmg',3.2,'atk'],peter:['漁九',0,'天羅網',5,'dmg',1.4,'hp'],mary:['白芷',1,'素心咒',6,'heal',.13,'def'],noah:['龜蒙老人',1,'玄甲陣',6,'shield',.16,'hp'],paul:['墨書生',0,'定身符',6,'stun',1,'spd']};
 const RIDES=['紙鶴','酒葫蘆','飛劍','玉如意','仙舟','赤焰輪'];
 const NUM='一二三四五六七八九十';
-const TIERS=['練氣','築基','金丹','元嬰','化神','煉虛','合體','大乘','真仙'];
+const TIERS=['練氣','築基','金丹','元嬰','化神','煉虛','合體','大乘','渡劫',
+  '人仙','地仙','天仙','真仙','金仙','太乙金仙','大羅金仙','仙王','仙尊','仙帝','天帝',
+  '道祖','至尊','主宰','本源','混沌','創世','永恆','超脫','無上'];
+// 前九個叫「期」，之後叫「境」
+const realm=i=>{i=Math.max(0,Math.min(i,TIERS.length-1));return TIERS[i]+(i<9?'期':'境')};
 const FOES=[['fox','偷果妖狐'],['crow','赤目烏鴉'],['worm','蛀藤妖蟲'],['locust','蝗蟲妖兵'],['thorn','荊棘精']];
 const LANDS=['山門外圍','青竹坡','落星河畔','赤沙荒原','鏡海灘','古木林','寒霜嶺','隕仙古城'];
 const TRIALS=['鎮山石靈','寒潭石靈','赤炎石靈','天雷石靈','心魔石靈','虛空石靈','萬劫石靈','天道石靈'];
@@ -26,16 +34,16 @@ const itemP=(L,m)=>(8+L*2.2)*(1+L*.015)*m;
 const fromP=p=>({hp:p*4,atk:p*.6,def:p*.18,spd:p*.12});
 function odds(v){const c=(v-1)*.3,w=Q.map((_,q)=>q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s)}
 function roll(L,v,r=Math.random){
-  let x=r(),q=0;const o=odds(v);while(q<7&&(x-=o[q])>0)q++;while(q>0&&!o[q])q--;
+  let x=r(),q=0;const o=odds(v);while(q<Q.length-1&&(x-=o[q])>0)q++;while(q>0&&!o[q])q--;
   const s=Math.floor(r()*12),l=Math.max(1,L+Math.floor(rnd(-2,3,r))),p=itemP(l,Q[q][2])*rnd(.86,1.14,r),st=fromP(p),it={s,q,l,x:{}};
   KEYS.forEach(k=>it[k]=Math.max(1,Math.round(st[k]*rnd(.85,1.15,r))));
   if(q>=2)it.x[SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.55).toFixed(1);
   if(q>=4)it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1);
-  return it}
+  return finX(it,r)}
 function drops(v,r=Math.random){const o={};DROPS.forEach(d=>{if(v>=d[0]&&r()<d[2])o[d[1]]=d[3]});return o}
 const rideTier=n=>Math.min(RIDES.length-1,Math.floor(n/20));
 function total(S,swap,church=0){
-  const t=base(S.lv),x={crit:5,combo:3,dodge:3,counter:3,heal:0,stun:0},pc={hp:0,atk:0,def:0,spd:0};SK.forEach(k=>x['r_'+k]=0);
+  const t=base(S.lv),x={crit:5,combo:3,dodge:3,counter:3,heal:0,stun:0},pc={hp:0,atk:0,def:0,spd:0};SK.forEach(k=>x['r_'+k]=0);x.fd=x.fr=S.trial||0;x.fr+=rideTier(S.ride);
   const add=(k,v)=>{k in pc?pc[k]+=v:x[k]+=v};
   for(let i=0;i<12;i++){const it=swap&&swap.s===i?swap:S.gear[i];if(!it)continue;KEYS.forEach(k=>t[k]+=it[k]);for(const k in it.x)if(k in x)x[k]+=it.x[k]}
   const rd=fromP(itemP(1+S.ride*.8,1.2));KEYS.forEach(k=>t[k]+=S.ride?rd[k]:0);SK.forEach(k=>x['r_'+k]+=S.ride*.25);
@@ -46,33 +54,34 @@ function total(S,swap,church=0){
   KEYS.forEach(k=>pc[k]+=church);
   const v=S.day&&S.day.verse;if(v!=null&&v>=0)pc[KEYS[v%4]]+=6;
   KEYS.forEach(k=>t[k]=Math.round(t[k]*(1+pc[k]/100)));
-  for(const k in x)t[k]=+Math.min(70,x[k]).toFixed(1);
+  for(const k in x)t[k]=+Math.min(FCAP[k]||70,x[k]).toFixed(1);
   return t}
 function skills(S){const o=[],pl=S.pets[S.pet];if(pl)o.push({n:PETS[S.pet][4],e:5,t:'dmg',v:+(1.4+pl*.06).toFixed(2)});
   S.team.forEach(id=>{const h=HEROES[id],l=S.heroes[id];if(h&&l)o.push({n:h[0]+'・'+h[2],e:h[3],t:h[4],v:+(h[5]*(1+(l-1)*.12)).toFixed(3)})});return o}
-const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||0)*.6);return Math.round((t.hp*.25+t.atk*2+t.def*4+t.spd*3)*(1+m*.005))};
+const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||0)*.6);return Math.round((t.hp*.25+t.atk*2+t.def*4+t.spd*3)*(1+m*.005)*(1+(t.fd||0)*.005)*(1+(t.fr||0)*.008))};
 function mk(L,m,k,x){const b=base(L),f=fromP(itemP(L,m)*12),t={};KEYS.forEach(q=>t[q]=Math.round((b[q]+f[q])*k));SK.forEach(q=>{t[q]=q==='heal'?0:Math.min(35,3+x*(q==='stun'||q==='dodge'?.5:1));t['r_'+q]=Math.min(30,x*.7)});return t}
 function stage(n){const boss=n%10===0,L=1+n*.8,m=1+n*.026,f=FOES[Math.floor((n-1)/2)%5];
   return{n,ch:Math.ceil(n/10),no:(n-1)%10+1,boss,land:LANDS[Math.floor((n-1)/10)%8],art:f[0],name:boss?'頭目・'+f[1]+'王':f[1],st:mk(L,m,(n<6?.5+n*.06:.92)*(boss?1.14:1),Math.min(24,n*.2)+(boss?3:0)),sk:boss?[{n:'猛撲',e:4,t:'dmg',v:1.5}]:[]}}
-function trial(i){return{name:TRIALS[i%8],art:'giant',st:mk(10*(i+1),1.16+i*.37,1.34,4+i*2.4),sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
+function trial(i){const h=Math.max(0,i-8);return{name:(i>=20?'混沌':i>=9?'仙劫':'')+TRIALS[i%8],art:'giant',st:{...mk(10*(i+1),1.16+i*.37+h*TR[0],1.34,4+i*2.4),fd:h*TR[1],fr:Math.min(50,h*TR[2])},sk:[{n:'重擊',e:4,t:'dmg',v:1.6}]}}
 function tower(f){return{name:'塔靈・第'+f+'層',art:f%10===0?'giant':FOES[f%5][0],st:mk(3+f*1.1,1.05+f*.036,.95,Math.min(26,f*.3)),sk:[]}}
+const TR=[.12,1.5,1.2]; // 人仙境以後的劫難：品質倍率、最終增傷、最終減傷（每境）
 const need=()=>100,HIT_XP=10; // 每砍一下 10 經驗，滿 100 升一級
 const coinOf=it=>Math.round((8+it.l*1.1)*(1+it.q*.3));
-const vineCost=v=>Math.round(180*1.75**(v-1));
+const vineCost=v=>Math.round(180*1.75**Math.min(v-1,13)*1.35**Math.max(0,v-14));
 const vineMin=v=>[0,1,4,12,30,60,120,200,300,420,540][v]||Math.min(1440,540+(v-10)*120);
 const petCost=l=>Math.round(8*1.12**l+l*3);
 const rideCost=n=>1+Math.floor(n/8);
 const churchLv=sum=>{let k=0,s=0;while(k<30&&s+2000*1.5**k<=sum)s+=2000*1.5**k++;return{k,cur:Math.round(sum-s),need:Math.round(2000*1.5**k)}};
 const capped=S=>S.lv%10===0&&S.trial<S.lv/10;
 function gain(S,xp){S.xp+=xp;let up=0;while(!capped(S)&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.pts++;up++}if(capped(S))S.xp=Math.min(S.xp,100);return up}
-function tierName(lv){return TIERS[Math.min(Math.floor((lv-1)/10),8)]+'期・'+NUM[(lv-1)%10]+'階'}
+function tierName(lv){return realm(Math.floor((lv-1)/10))+'・'+NUM[(lv-1)%10]+'階'}
 // 回合戰鬥，回傳每一步供畫面播放。A、B 可帶 sk 技能
 function fight(A,B,o={}){
   const r=o.rng||Math.random,max=o.rounds||20,f=[A,B].map(a=>({...a,h:a.hp,sh:0,sk:a.sk||[]})),log=[];let dealt=0,done=0;const stun=[0,0];
   const net=(a,d,k)=>Math.max(0,a[k]-(d['r_'+k]||0));
   const hurt=(i,n)=>{const d=f[1-i];const ab=Math.min(d.sh,n);d.sh-=ab;d.h=Math.max(0,d.h-(n-ab));if(!i)dealt+=n;if(d.h<=0)done=1};
   const snap=()=>[f[0].h,f[1].h];
-  const dmg=(a,d,m)=>Math.max(1,Math.round(a.atk*a.atk/(a.atk+d.def*2)*rnd(.9,1.1,r)*m));
+  const dmg=(a,d,m)=>Math.max(1,Math.round(a.atk*a.atk/(a.atk+d.def*2)*rnd(.9,1.1,r)*m*(1+(a.fd||0)/100)*(1-Math.min(FCAP.fr,d.fr||0)/100)));
   const hit=(i,kind)=>{const a=f[i],d=f[1-i];if(done)return;
     if(r()*100<net(d,a,'dodge'))log.push({i,k:'miss',h:snap()});
     else{const c=r()*100<net(a,d,'crit'),n=dmg(a,d,(c?1.6:1)*(kind?.7:1));hurt(i,n);
@@ -91,7 +100,7 @@ function fight(A,B,o={}){
   return{win:f[1].h<=0,log,dealt,rounds:n}}
 // 商店：代碼、內容、幣別、價格（依等級）、每日次數
 const SHOP=[['free','dew',60,'',()=>0,1],['c1','dew',50,'coin',l=>260+l*18,4],['c2','grape',20,'coin',l=>200+l*14,4],['c3','oil',5,'coin',l=>320+l*20,3],['c4','invite',1,'coin',l=>1200+l*40,2],['p1','dew',100,'pearl',()=>18,6],['p2','grape',50,'pearl',()=>15,5],['p3','oil',10,'pearl',()=>16,5],['p4','invite',1,'pearl',()=>24,8],['p5','coin',l=>600+l*45,'pearl',()=>15,5],['box','box',1,'pearl',()=>45,3]];
-function box(L,v,r=Math.random){let it;do it=roll(L,v,r);while(0);if(it.q<4){const q=r()<.12?5:4,k=Q[q][2]/Q[it.q][2];KEYS.forEach(x=>it[x]=Math.round(it[x]*k));it.q=q;it.x={};it.x[SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.55).toFixed(1);it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1)}return it}
+function box(L,v,r=Math.random){let it;do it=roll(L,v,r);while(0);if(it.q<4){const q=r()<.12?5:4,k=Q[q][2]/Q[it.q][2];KEYS.forEach(x=>it[x]=Math.round(it[x]*k));it.q=q;it.x={};it.x[SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.55).toFixed(1);it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1);finX(it,r)}return it}
 const PEARL_MS=12e4; // 1 仙玉縮短 2 分鐘
 const bossNeed=k=>Math.round(5000*1.8**(k-1));
 function bossTier(sum){let k=0,s=0;while(k<12&&s+bossNeed(k+1)<=sum)s+=bossNeed(++k);return{k,cur:Math.round(sum-s),need:bossNeed(k+1)}}
@@ -101,14 +110,14 @@ function fresh(name,look){return{v:2,xv:1,t:Date.now(),name,look,lv:1,xp:0,dew:2
 // 珍寶閣：六件隨機貨，每 4 小時換一批。價格以坊市單價為準再打折；想調整就改這裡
 const MK={n:6,hours:4,freeRf:1,rfCost:[10,15,20,30,40,50,60,80],maxRf:8,stock:[20,40,60]};
 const MKP=[['dew',[40,80,150],3],['grape',[20,40,80],3],['oil',[5,10,20],3],['invite',[1,2],2],['pearl',[5,10],1.2],['coin',[1,2],1.5],['gear',[3,4,5],4]];
-function gearOf(L,q,r){const it=roll(L,1,r),k=Q[q][2]/Q[it.q][2];KEYS.forEach(x=>it[x]=Math.round(it[x]*k));it.q=q;it.x={};if(q>1)it.x[SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.55).toFixed(1);if(q>2)it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1);return it}
-function market(L,r=Math.random){const U={coin:{dew:(260+L*18)/50,grape:(200+L*14)/20,oil:(320+L*20)/5,invite:1200+L*40,pearl:120+L*9},pearl:{dew:.18,grape:.3,oil:1.6,invite:24}},a=[],seen={};
+function gearOf(L,q,r){const it=roll(L,1,r),k=Q[q][2]/Q[it.q][2];KEYS.forEach(x=>it[x]=Math.round(it[x]*k));it.q=q;it.x={};if(q>1)it.x[SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.55).toFixed(1);if(q>2)it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1);return finX(it,r)}
+function market(L,v=1,r=Math.random){const up=Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2));const U={coin:{dew:(260+L*18)/50,grape:(200+L*14)/20,oil:(320+L*20)/5,invite:1200+L*40,pearl:120+L*9},pearl:{dew:.18,grape:.3,oil:1.6,invite:24}},a=[],seen={};
   for(let t=0;a.length<MK.n&&t<200;t++){let w=r()*MKP.reduce((s,x)=>s+x[2],0),g=MKP[0];for(const x of MKP){if((w-=x[2])<0){g=x;break}}const k=g[0];if((seen[k]||0)>=(k==='gear'?2:k==='pearl'||k==='coin'?1:2))continue;
     const off=[1,.9,.8,.7,.6][Math.floor(Math.pow(r(),1.4)*5)],o={k,off,b:0};
-    if(k==='gear'){const z=r();o.q=z<.5?3:z<.88?4:5;o.it=gearOf(L,o.q,r);o.n=1;o.c='pearl';o.p=Math.ceil([0,0,0,20,48,170][o.q]*off)}
+    if(k==='gear'){const z=r();const g0=z<.5?0:z<.88?1:2;o.q=3+g0+up;o.it=gearOf(L,o.q,r);o.n=1;o.c='pearl';o.p=Math.ceil([20,48,170][g0]*(1+up*.35)*off)}
     else if(k==='coin'){const m=g[1][Math.floor(r()*2)];o.n=(600+L*45)*m;o.c='pearl';o.p=Math.ceil(15*m*off)}
     else{o.n=g[1][Math.floor(r()*g[1].length)];o.c=k==='pearl'||r()<.5?'coin':'pearl';o.p=Math.max(1,Math.ceil(U[o.c][k]*o.n*off))}
     if(a.some(x=>x.k===k&&k!=='gear'&&(x.c===o.c||x.n===o.n)))continue;seen[k]=(seen[k]||0)+1;a.push(o)}return a}
-const api={MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
