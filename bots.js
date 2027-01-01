@@ -43,7 +43,7 @@ function one(b,t){const slot=Math.floor((t+b.seed*6e5)/6e5),c=cache[b.i];if(c&&c
   const hs=Object.keys(C.HEROES),hn=Math.min(hs.length,Math.floor(lv/14));S.heroes={};for(let k=0;k<hn;k++)S.heroes[hs[(k*3+b.i)%hs.length]]=1+Math.floor(lv/45);S.team=Object.keys(S.heroes).slice(0,3);
   let at=null;if(lv>24){const s=Math.min(5,Math.floor(lv/38*v[4]*.7)),l=Math.max(1,Math.min(20+s*16,Math.round(lv*.35*v[4])));S.ar={[b.arK]:{l,s}};S.am=b.arK;at=[b.arK,l,s]}
   const st=C.total(S),o=ord[b.i],off=new Date(tt+288e5),h=off.getUTCHours()+off.getUTCMinutes()/60;
-  const z={bot:1,i:b.i,id:b.id,name:b.name,look:b.look,lv,pow:C.power(st),st,sk:C.skills(S),gear,at,stage:Math.max(1,Math.round(lv*.9)),tower:Math.max(1,Math.round(lv*.7)),rb:lv>30?Math.round(3+b.sc*9+lv*.03):0,score:Math.round(1000+(b.sc-.42)*lv*3.2),on:(h-b.on+24)%24<b.len,
+  let gpm=null;const gp=()=>{if(gpm)return gpm;gpm={};for(const i in S.gear){const gg={...S.gear};delete gg[i];gpm[i]=Math.max(0,C.power(st)-C.power(C.total({...S,gear:gg})))}return gpm};const z={bot:1,gp,i:b.i,id:b.id,name:b.name,look:b.look,lv,pow:C.power(st),st,sk:C.skills(S),gear,at,stage:Math.max(1,Math.round(lv*.9)),tower:Math.max(1,Math.round(lv*.7)),rb:lv>30?Math.round(3+b.sc*9+lv*.03):0,score:Math.round(1000+(b.sc-.42)*lv*3.2),on:(h-b.on+24)%24<b.len,
     rid:'',tl:'',t:Math.min(t,tt),day:'',dmg:0,pray:0,give:0,vt:0,vk:0,gifts:{},help:{},msgs:[],mt:null,ds:{},dn:{},mo:{},mp:{},bo:{},g:o&&o.g?o.g:['main','葡萄仙宗',0,0],gl:null,ord:o||null,ty:TYPE[b.ty][0],join:T0+b.join};
   cache[b.i]={slot,v:z};return z}
 // 近況：和 6 小時前相比做了什麼
