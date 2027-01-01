@@ -101,8 +101,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur i
  <div id="load"><h1>葡萄仙宗</h1><div id="lb"><u></u></div><span id="lt">正在開啟山門</span></div>
 </div>
 <script>
-// 矮螢幕等比縮小整個畫面，排版固定用至少 740 高，不會擠在一起
-(function(){var a=document.getElementById('app'),t=0;function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagName)&&a.contains(e))return;var H=document.documentElement.clientHeight||innerHeight,W=document.documentElement.clientWidth||innerWidth,z=Math.max(.7,Math.min(1,H/740)),w=Math.min(480,W/z);if(z>.995){a.style.cssText='';return}a.style.cssText='position:absolute;left:0;top:0;margin:0;max-width:none;transform-origin:0 0;width:'+w+'px;height:'+H/z+'px;transform:translateX('+Math.max(0,(W-w*z)/2)+'px) scale('+z+')'}fit();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,120)});document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
+// 依實際可用的寬、高和字體放大倍率，等比縮放整個畫面；排版固定用至少 390×740 的空間，不會擠在一起
+(function(){var a=document.getElementById('app'),t=0,last='',vv=window.visualViewport;
+// 三星等瀏覽器會照手機設定放大文字：量一個 100px 的字實際多大
+function big(){var s=document.createElement('div');s.style.cssText='position:absolute;left:-999px;top:0;visibility:hidden;white-space:nowrap;font:100px/1 sans-serif';s.textContent='一一一一';document.body.appendChild(s);var k=s.getBoundingClientRect().width/400,f=parseFloat(getComputedStyle(s).fontSize)/100;s.remove();k=Math.max(k,f);return k>1.03&&k<3?k:1}
+function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagName)&&a.contains(e))return;var d=document.documentElement,H=d.clientHeight||innerHeight,W=d.clientWidth||innerWidth;if(vv&&Math.abs(vv.scale-1)<.02&&vv.height>300)H=Math.min(H,Math.round(vv.height));var k=big(),z=Math.max(.56,Math.min(1,H/740,W/390)/Math.pow(k,.85)),w=Math.min(W<600?600:480,W/z),s=z>.995?'':'position:absolute;left:0;top:0;margin:0;max-width:none;transform-origin:0 0;width:'+w+'px;height:'+H/z+'px;transform:translateX('+Math.max(0,(W-w*z)/2)+'px) scale('+z+')';if(s!==last){last=s;a.style.cssText=s}}
+function go(){clearTimeout(t);t=setTimeout(fit,120)}fit();addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('pageshow',go);if(vv)vv.addEventListener('resize',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
 <script src="post.js?v=34"></script>
