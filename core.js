@@ -41,6 +41,19 @@ function roll(L,v,r=Math.random){
   if(q>=4)it.x['r_'+SK[Math.floor(r()*6)]]=+(rnd(.8,1.6,r)*q*.5).toFixed(1);
   return finX(it,r)}
 function drops(v,r=Math.random){const o={};DROPS.forEach(d=>{if(v>=d[0]&&r()<d[2])o[d[1]]=d[3]});return o}
+// ---- 右邊五格的進階養成 ----
+// 靈紋：出戰靈寵的三個隨機加成；[屬性, 基本值, 每品質]
+const RUNE=[['hp',2,1.6],['atk',2,1.6],['def',2,1.6],['spd',2,1.6],['crit',.8,.75],['combo',.8,.75],['dodge',.6,.6],['counter',.8,.75],['heal',.6,.6],['stun',.5,.5],['fd',.5,.45],['fr',.4,.4]],RUNE_LV=[10,25,45];
+function rune(r=Math.random){let z=r()*100,q=1;for(const w of[34,28,19,11,5,2.2,.8]){if((z-=w)<0)break;q++}q=Math.min(7,q);const a=RUNE[Math.floor(r()*RUNE.length)];return{k:a[0],q,v:+((a[1]+a[2]*q)*rnd(.85,1.15,r)).toFixed(1)}}
+// 羈絆：收集到指定仙友就生效，成員等級越高加成越多
+const BONDS=[['青鋒紅綃',['david','deborah'],{atk:6}],['藥廬師徒',['joseph','ruth','mary'],{hp:10}],['鎮山雙璧',['samson','noah'],{def:10}],['靜玉同心',['esther','daniel'],{spd:8}],['江湖散人',['peter','paul'],{crit:4}],['滄海問劍',['moses','david'],{fd:4}],['仙友齊聚',Object.keys(HEROES),{fd:5,fr:5}]];
+const bondMul=(S,b)=>{const m=Math.min(...b[1].map(k=>S.heroes[k]||0));return m?1+(m-1)*.1:0};
+// 靈根共鳴：總等級達標就生效
+const FMARK=[[10,{fr:1}],[25,{fd:2}],[45,{fr:3}],[65,{fd:5}],[90,{fd:6,fr:4}]];
+// 籤運：每支籤當天加成
+const VQ=[10,8,6,7,6,8,7,6,10,6];
+// 坐騎裝具
+const TACK=[['鞍','hp'],['韁','atk'],['甲','def'],['蹬','spd']],tackCost=l=>({oil:1+Math.floor(l/8),coin:120+l*70}),tackSet=S=>Math.floor(Math.min(...(S.rg||[0,0,0,0]))/10);
 const rideTier=n=>Math.min(RIDES.length-1,Math.floor(n/20));
 function total(S,swap,church=0){
   const t=base(S.lv),x={crit:5,combo:3,dodge:3,counter:3,heal:0,stun:0},pc={hp:0,atk:0,def:0,spd:0};SK.forEach(k=>x['r_'+k]=0);x.fd=x.fr=S.trial||0;x.fr+=rideTier(S.ride);
@@ -52,7 +65,12 @@ function total(S,swap,church=0){
   let sum=0;for(const k in S.pets)sum+=S.pets[k];KEYS.forEach(k=>pc[k]+=sum*.1);
   for(const k in S.heroes)add(HEROES[k][6],S.heroes[k]*(.6+HEROES[k][1]*.3));
   KEYS.forEach(k=>pc[k]+=church);
-  const v=S.day&&S.day.verse;if(v!=null&&v>=0)pc[KEYS[v%4]]+=6;
+  const v=S.day&&S.day.verse;if(v!=null&&v>=0)pc[KEYS[v%4]]+=VQ[v]||6;
+  if(pl&&S.pr&&S.pr[S.pet])S.pr[S.pet].forEach((n,i)=>{if(n&&pl>=RUNE_LV[i])add(n.k,n.v)});
+  BONDS.forEach(b=>{const m=bondMul(S,b);if(m)for(const k in b[2])add(k,b[2][k]*m)});
+  const fs=S.fruits.reduce((a,b)=>a+b,0);FMARK.forEach(m=>{if(fs>=m[0])for(const k in m[1])add(k,m[1][k])});
+  if(S.rg){TACK.forEach((a,i)=>pc[a[1]]+=S.rg[i]*.3);x.fr+=tackSet(S)}
+  if(S.vs)KEYS.forEach(k=>pc[k]+=S.vs.length*.4);
   KEYS.forEach(k=>t[k]=Math.round(t[k]*(1+pc[k]/100)));
   for(const k in x)t[k]=+Math.min(FCAP[k]||70,x[k]).toFixed(1);
   return t}
@@ -126,6 +144,6 @@ const PACKS=[['d6','每日小禮包',6,'d',1,L=>({dew:120,grape:20,pearl:10})],[
  ['vine','仙藤禮包',68,'w',2,L=>({pearl:200,coin:3000+L*220})],['pet','靈寵禮包',68,'w',2,L=>({grape:150+L*2,dew:200})],['ride','坐騎禮包',68,'w',2,L=>({oil:60+Math.floor(L/4),dew:200})],
  ['hero','仙友禮包',128,'w',2,L=>({invite:12,pearl:80})],['gear','神兵禮包',328,'w',1,L=>({pearl:300,oil:50}),0],['top','至尊禮包',648,'w',1,L=>({pearl:900,dew:1500,invite:10,oil:120,grape:400,coin:10000+L*600}),1]];
 const packQ=(v,a)=>Math.min(Q.length-1,5+a+Math.max(0,Math.min(Q.length-6,Math.floor((v-1)*.3)-2)));
-const api={CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
