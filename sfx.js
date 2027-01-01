@@ -20,3 +20,14 @@ window.SFX={get on(){return on},set(v){on=!!v;try{localStorage.setItem('vineSnd'
  coin(){if(!ready())return;boot();const t=ac.currentTime;[12,19,24].forEach((x,i)=>tone(hz(x),hz(x),t+i*.05,.2,.12,'sine'))},
  hit(big){if(!ready())return;boot();const t=ac.currentTime;tone(big?190:150,45,t,big?.22:.14,big?.9:.55);hiss(t,big?.1:.06,big?.5:.3,1500,.8)}};
 })();
+// 背景音樂：原創曲，平常一首、打仙王和宗門戰一首。用到才下載；切到背景或鎖定就停
+(function(){
+let on=true,ok=false,cur='',hide=false;const T={};try{on=localStorage.getItem('vineBgm')!=='0'}catch(e){}
+const get=k=>{if(!T[k]){const a=T[k]=new Audio(k+'.mp3?v=1');a.loop=true;a.preload='auto'}return T[k]};
+function sync(){for(const k in T)if(k!==cur||!on||hide)T[k].pause();if(!on||!ok||hide||!cur)return;const a=get(cur);if(a.paused){const p=a.play();p&&p.catch(()=>{})}}
+// 瀏覽器規定要先碰過螢幕才能出聲
+['pointerup','keydown','touchend'].forEach(k=>addEventListener(k,()=>{if(!ok||(on&&cur&&T[cur]&&T[cur].paused)){ok=true;sync()}},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{hide=document.hidden;sync()});addEventListener('pagehide',()=>{hide=true;sync()});addEventListener('pageshow',()=>{hide=document.hidden;sync()});
+window.BGM={get on(){return on},set(v){on=!!v;try{localStorage.setItem('vineBgm',on?'1':'0')}catch(e){}sync()},
+ want(k){if(k===cur)return;if(T[k]&&k!=='bgm')T[k].currentTime=0;cur=k;sync()},get state(){return{cur,on,ok,play:Object.keys(T).filter(k=>!T[k].paused)}}};
+})();
