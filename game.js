@@ -153,7 +153,7 @@ function cut(){if(busy){if(!autoOn)again=true;return}if(fightNow)return;if(S.pen
   busy=true;const ch=S.chain;ch.n++;const mx=ch.m||1;S.chops+=mx;day().chop+=mx;if(S.wy===3){const d=day();d.wq=(d.wq||0)+mx;const z=Math.floor(d.wq/4);if(z){d.wq-=z*4;wayGain(z)}}const n=ch.n,end=n>ch.it.q,q=C.Q[n-1]||C.Q[C.Q.length-1],up=C.gain(S,C.HIT_XP*mx);if(end){S.pend=ch.it;S.chain=null}mark();
   SC.chop(()=>{float('+'+C.HIT_XP*mx+' 經驗',.34,.62,'#aef5e4',17);if(up)levelUp(up);charge(n,q,end);if(navigator.vibrate&&!eco)try{navigator.vibrate(end?(n>3?[28,25,55]:[22,20,26]):autoOn?10:18)}catch(e){}cutHit(n,end);
     const it=ch.it;if(end){SC.loot(C.SLOTS[it.s][0],q[1],it.q>=3);if(it.q>=5&&room)room.emit('cheer',{n:S.name,q:it.q,s:it.s}).catch(()=>{})}
-    setTimeout(()=>{busy=false;if(fightNow)return;if(!end){if(autoOn||again)cut();return}again=false;setTimeout(()=>charge(0),autoOn?60:500);if(autoOn)autoStep();else askPend()},end?(autoOn?70:680):autoOn?20:40)},autoOn,{c:skOn('w')?MD.SWP[skOn('w')[3]].fx:q[1],n,end});main()}
+    setTimeout(()=>{busy=false;if(fightNow)return;if(!end){if(autoOn||again)cut();return}again=false;setTimeout(()=>charge(0),autoOn?60:500);if(autoOn)autoStep();else askPend()},end?(autoOn?70:680):autoOn?20:40)},autoOn,{c:skOn('w')?MD.SWP[skOn('w')[3]].fx:q[1],n,end,s:(w=>w&&{c:MD.THM[MD.THS.w[w[3]]][0],d:MD.THM[MD.THS.w[w[3]]][1],lv:C.skLv(S,S.sk.w),q:w[2]})(skOn('w'))});main()}
 const dmBtn=()=>{const e=$('#dmb');setC(e,dmOn?'':'off1');setH(e,`<b>彈幕</b><span>${dmOn?'開':'關'}</span>`);e.setAttribute('aria-pressed',String(dmOn))};
 const mxMax=()=>C.MULT.filter(a=>S.vine>=a[1]).pop()[0],mxNow=()=>{const m=S.mx||1;return C.MULT.some(a=>a[0]===m&&S.vine>=a[1])?m:mxMax()};
 const cutHit=(n,end)=>{if(eco||autoOn)return;const b=$('#cut');b.animate&&b.animate([{transform:'scale(.86)'},{transform:`scale(${end?1.1:1.04})`},{transform:'scale(1)'}],{duration:190,easing:'ease-out'})};
@@ -894,7 +894,7 @@ function gcOne(k){const s=C.SKIN[k],t=s[1],own=S.sn&&S.sn[k],l=C.skLv(S,k),on=l&
   <div class="att"><div>目前四項屬性<b>+${l?L[l-1]:0}%</b></div><div>${mx?'已滿級':l?'升到 '+(l+1)+' 級':'激活後'}<b class="up">${mx?'最高':'+'+L[l]+'%'}</b></div></div>
   ${own&&!l?`<div class="sp">${bt('skact','激活',k,'r')}</div><p class="mut c">激活免費，激活後才會加屬性、才能穿。</p>`:''}
   ${l&&!mx?`<div class="li ${ok?'me':''}">${t==='f'?'':snPic(k)}<div><b>同款外觀　<span class="${ok?'up':'dn'}">${q} / ${n}</span></b><span class="mut">升 1 級要 ${n} 個。1～5 級每級 2 個，5 級後每級 3 個。</span></div>${bt('skup','升級',k,'s g',!ok)}</div>`:''}
-  <p class="mut c">${l<5?'5 級、10 級會多新的造型特效。':l<10?'已有 5 級特效，10 級會再更華麗。':'造型特效已經全開。'}${t==='c'&&S.wy?'穿上會蓋掉道途造型，能力不受影響。':''}</p>
+  <p class="mut c">${l<5?(s[2]===3?'激活就有專屬特效，5 級、10 級會更華麗。':'5 級、10 級會多新的造型特效。'):l<10?'已有 5 級特效，10 級會再更華麗。':'造型特效已經全開。'}${t==='c'&&S.wy?'穿上會蓋掉道途造型，能力不受影響。':''}</p>
   <div class="sp">${bt('skin','返回','')}${l?bt('swear',on?'收起':'穿上',k,on?'':'g'):''}${s[2]===3?bt('skwish',S.sw===k?'取消心願':'設為心願',k,S.sw===k?'':'i'):''}</div>${s[2]===3?'<p class="mut c">設為心願後，抽到傳說一定是這一款。</p>':''}
   <h3>碎片<span class="mut">你有 ${fmt(S.sf||0)}</span></h3><div class="sp">${bt('gcbuy',`用 ${c} 碎片換 1 個`,k,'',!gcOn()||(S.sf||0)<c)}${q?bt('skbrk',`分解 1 個　碎片 +${C.SKD[s[2]]}`,k):''}</div>`}
 function skV(){const z=C.skinSum(S),all=Object.keys(C.SKIN),n=Object.keys(S.sn||{}).filter(k=>C.SKIN[k]&&S.sn[k]<1).length,l=all.filter(k=>C.SKIN[k][1]===skT);
