@@ -862,7 +862,7 @@ function cupWatch(k,i){const m=CU&&CU.rs[k]&&CU.rs[k][i];if(!m||!m.a||!m.b||figh
 function cupDrawn(c,t){const D=cupD(c);if(!D||t<D+25e3||t>c.at-6e4||S.cu!==c.id||shut||fightNow||R||ascOn||win||autoOn||!idAsk)return;let k='';try{k=localStorage.getItem('vineDraw')}catch(e){}if(k===c.id||cupDrawn.k===c.id)return;cupDrawn.k=c.id;try{localStorage.setItem('vineDraw',c.id)}catch(e){}SFX.up();A.cup('m');toast('抽籤完成，來看你的第一輪對手')}
 // 關服中只開放看比武：對戰圖和自動觀戰照常，其他都不能動，也不會存檔
 let cvS=0;const cvOk=()=>{const c=cupCfg();return!!(shut&&!yielded&&S&&S.lv&&uid&&cloudOK&&!banned()&&c&&cupD(c)&&snow()<cupFin(c)+36e5)};
-function cvTick(){if(!shut)return;const ok=cvOk(),b=$('#mcb');if(b.hidden===ok)b.hidden=!ok;if(!ok||!gone)return;if(!cvS){cvS=1;SC.pause(false);if(fightNow&&fightNow.o.kind!=='cup')leave();A.cup('m')}
+function cvTick(){if(!shut)return;const ok=cvOk(),b=$('#mcb');if(b.hidden===ok)b.hidden=!ok;if(!ok||!gone)return;$('#evb').hidden=true;if(!cvS){cvS=1;SC.pause(false);if(fightNow&&fightNow.o.kind!=='cup')leave();A.cup('m')}
   if(win&&win.title!=='比武大會'&&win.title!=='戰力比對')close();const m=!!(fightNow||win);if($('#maint').hidden!==m)$('#maint').hidden=m}
 setInterval(cvTick,400);$('#mcb').onclick=()=>{if(cvOk())A.cup('m')};
 async function cupTick(){const c=cupCfg();if(!S||!S.lv||((gone||shut)&&!cvOk())||!OPEN||!c)return;const t=snow();cupDrawn(c,t);
