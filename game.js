@@ -424,7 +424,9 @@ async function flush(now_){if(saving&&now_===true){againF=true;for(let i=0;i<100
   saving=false;chip()}
 // 兩份存檔要用哪一份：同一個角色取較新的；不同角色以雲端為準，避免斷線時新建的角色蓋掉原本進度
 const valid=x=>x&&x.v===2&&x.gear&&x.lv;
-function choose(a,cloud){if(!valid(cloud))return a;if(!valid(a))return cloud;const same=a.id===cloud.id||((!a.id||!cloud.id)&&a.name===cloud.name);return same&&a.t>=cloud.t?a:cloud}
+function choose(a,cloud){if(!valid(cloud))return a;if(!valid(a))return cloud;const same=a.id===cloud.id||((!a.id||!cloud.id)&&a.name===cloud.name);if(!same)return cloud;const n=(a.chops||0)-(cloud.chops||0);return n?n>0?a:cloud:a.t>=cloud.t?a:cloud}
+// 同一個角色的砍樹總數只會增加：數字大的一定比較新，舊裝置的存檔就不會蓋掉新進度
+const more=(a,b)=>valid(a)&&valid(b)&&a.id&&a.id===b.id&&(a.chops||0)>(b.chops||0);
 const copyOf=x=>{const y=JSON.parse(JSON.stringify(x));delete y.dev;delete y.ss;return y};
 let waiting=null;
 function adopt(x){if(fightNow||busy){waiting=x;return}waiting=null;autoOn=false;ecoOff();S=copyOf(x);plT=S.t;if(!S.id)S.id=nid();dirtyS=false;if(!S.xv){S.xp=Math.min(99,S.xp);S.xv=1}tick();SC.hero(myL(),heroSk());SC.pet(S.pet);SC.art(S.am,S.ar&&S.ar[S.am]?S.ar[S.am].s:0);SC.vine(S.vine);SC.church(church().k);$('#ava').innerHTML=facePic(myL());saveLocal();if(win&&win.o.lock){close();enter()}else if(win)close();main();plInit();toast('已接上最新進度')}
@@ -919,9 +921,9 @@ async function boot(d){if(!await svc()){$('#maint').hidden=false;shut=true;retur
   const con=connect();if(!window.THREE){t('3D 元件沒有載入，請重新整理');return}SC.init($('#c'));SC.vine(1);SC.church(0);
   const ks=['axe','grape','calendar','chest','book','trophy','gift','shop','scroll','locustking','candle','tower','invite','fruit','field','pearl','coin','oil','dew','chat','church','swords','mountain','king','xt',...C.AK,'ess','gate','axe1','axe2','mnt',...C.SLOTS.map(s=>s[0]),...Object.keys(C.PETS),'fox','crow','worm','locust','thorn','giant',0,1,2,3,4,5].map(k=>typeof k==='number'?'ride'+k:k);let i=0;const n=ks.length+20;
   const pr=()=>{$('#lb u').style.width=Math.round(++i/n*100)+'%'};for(const k of ks){SC.pic(k);pr();if(i%4===0)await w()}for(const h in C.HEROES){heroPic(h);pr();await w()}for(let l=0;l<4;l++){facePic(l);lookPic(l);pr();pr();await w()}SC.donePics();SC.warm();setTimeout(preFont,2500);
-  t('準備好了');await nw;if(shut)return;t('正在找你的存檔');let loc=null;try{loc=JSON.parse(localStorage.getItem('vine2'))}catch(e){}const sv=await (loc&&valid(loc.s)?Promise.race([con,new Promise(r=>setTimeout(()=>{t('連線比較慢，正在拿最新進度');setTimeout(()=>r(null),navigator.onLine===false?0:14000)},navigator.onLine===false?1500:6000))]):con);con.then(()=>{booting=false;setTimeout(()=>{if(!cloudOK)retry();else if(S){live();resync().then(()=>{presence();chip();flush()})}},300)});
-  if(d.s&&d.s.v===2)S=d.s;// 這台裝置的存檔：同一個帳號才用；訪客身分被瀏覽器清掉、雲端又沒有存檔時，也接回原本的角色
-  if(loc&&valid(loc.s)&&(!loc.u||!uid||loc.u===uid||(!sv&&cloudOK&&OPEN&&!ACCT.linked()))&&(!S||loc.s.t>S.t))S=loc.s;if(sv){S=S&&loc&&sv.ss>(loc.ss||0)&&loc.ss?sv:choose(S,sv);if(S===sv)S=copyOf(sv)}
+  t('準備好了');const nt0=Date.now();await nw;if(shut)return;let fresh=null;if(Date.now()-nt0>3e3&&db&&uid&&cloudOK)try{const g=await Promise.race([db.doc('data/users/'+uid+'/save').get(),new Promise(r=>setTimeout(()=>r(null),8000))]);if(g&&g.exists)fresh=JSON.parse(JSON.stringify(g.data()))}catch(e){}t('正在找你的存檔');let loc=null;try{loc=JSON.parse(localStorage.getItem('vine2'))}catch(e){}let sv=await (loc&&valid(loc.s)?Promise.race([con,new Promise(r=>setTimeout(()=>{t('連線比較慢，正在拿最新進度');setTimeout(()=>r(null),navigator.onLine===false?0:14000)},navigator.onLine===false?1500:6000))]):con);con.then(()=>{booting=false;setTimeout(()=>{if(!cloudOK)retry();else if(S){live();resync().then(()=>{presence();chip();flush()})}},300)});
+  if(fresh){sv=fresh;SS=Math.max(SS,(fresh.ss||0)+1)}if(d.s&&d.s.v===2)S=d.s;// 這台裝置的存檔：同一個帳號才用；訪客身分被瀏覽器清掉、雲端又沒有存檔時，也接回原本的角色
+  if(loc&&valid(loc.s)&&(!loc.u||!uid||loc.u===uid||(!sv&&cloudOK&&OPEN&&!ACCT.linked()))&&(!S||loc.s.t>S.t))S=loc.s;if(sv){S=S&&loc&&sv.ss>(loc.ss||0)&&loc.ss&&!more(S,sv)?sv:choose(S,sv);if(S===sv)S=copyOf(sv)}
   // 從別的瀏覽器帶來的進度
   const mv=(location.hash.match(/mv=([\w-]+)/)||location.search.match(/[?&]mv=([\w-]+)/)||[])[1];if(mv){const m=await unpack(mv);if(!ACCTin())try{history.replaceState(null,'',BASE)}catch(e){}if(m){if(S&&S.id===m.id&&m.t>S.t){m.msgs=S.msgs;S=m;S.t=now();setTimeout(()=>toast('進度已經帶過來了，記得設定帳號密碼'),900)}else if(!S||S.id!==m.id)moved=m}}
   live();$('#load').hidden=true;if(S)enter();else if(moved)openWin('接續進度',()=>`<p class="c">這個連結帶著「<b>${esc(moved.name)}</b>」（${moved.lv} 級）的進度。</p><p class="c mut">是你的角色就接續；如果是朋友傳來的，請開自己的角色。</p><div class="sp">${bt('keepmv','不是我，開新角色')}${bt('takemv','是我的，接續','','g')}</div>`,{still:1,lock:1});else first()}
