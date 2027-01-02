@@ -67,8 +67,14 @@ const TACK=[['鞍','hp'],['韁','atk'],['甲','def'],['蹬','spd']],tackCost=l=>
 const TITLES={t5:['天下第一','#d43a3a',{atk:10,hp:10,fd:5,fr:5}],t6:['絕世無雙','#8fa6c8',{atk:8,hp:8,fd:3,fr:3}],t7:['一代宗師','#c8742a',{atk:6,hp:6,fd:2,fr:2}],t8:['名震天下','#8a3fd0',{atk:5,hp:5,fd:1}],t9:['江湖豪俠','#2f6fd0',{atk:4,hp:4}],t10:['後起之秀','#1f8f78',{atk:3,hp:3}],t11:['初露鋒芒','#5a8a3a',{atk:2,hp:2}],t12:['敢戰之士','#6f7680',{hp:2}],t4:['人間至尊','#c99a1e',{atk:10,hp:10}],t1:['弒仙者','#ff6a3a',{atk:8,fd:5}],t2:['逆仙者','#b98aff',{hp:6,fd:3}],t3:['誅王先鋒','#3fc2ae',{def:5,fr:1}]};
 const OUTFIT={w1:['弒仙神斧','w',0,'圍剿仙王第一名'],w2:['霜天戰斧','w',60],a1:['焚天光環','a',45],a2:['霜月光環','a',45],a3:['幻紫光環','a',45],m1:['九霄雲輦','m',90],a4:['萬劍朝宗','a',0,'比武大會冠軍'],a5:['霜刃凌空','a',0,'比武大會亞軍'],a6:['青鋒護體','a',0,'比武大會 4 強']};
 // 抽獎外觀：名稱、類別（c 角色、w 武器、m 坐騎、f 聊天框）、等級（3 傳說、2 史詩、1 稀有）；擁有就加四項屬性
-const SKIN={},SKL=[0,[.5,.6,.7,.8,1,1.1,1.25,1.45,1.7,2],[1,1.2,1.4,1.6,2,2.2,2.5,2.9,3.4,4],[3,3.5,4,4.5,5.5,6,6.5,7.5,8.5,10]],SKM=10,skNeed=l=>l<5?2:3,skLv=(S,k)=>Math.max(0,Math.min(SKM,(S.sn&&S.sn[k])|0)),SKC=[0,60,240,1000],SKD=[0,10,40,200];[['c','星河仙衣,焚天戰甲,玄冰凰羽,青木靈裳,紫電雷袍,流金錦袍,墨竹青衫,桃夭粉裳,霜月道袍'],['w','九霄雷殛斧,赤日焚天斧,玄冰裂魄斧,清輝月輪斧,滄浪翻潮斧,青竹斧,玄鐵重斧,桃花斧,琥珀斧'],['m','滄海蒼龍,涅槃火鳳,玄冰麒麟,碧羽青鸞,紫電雷獸,七寶蓮台,醉仙葫蘆,流星飛劍,雲錦飛毯'],['f','星河流轉,烈焰鎏金,玄冰凝晶,紫電游龍,青蓮出水,墨竹清風,桃花流水,祥雲瑞氣,古卷書香']].forEach(a=>a[1].split(',').forEach((n,i)=>SKIN['s'+a[0]+(i+1)]=[n,a[0],i<2?3:i<5?2:1,i+1]));
-const skinSum=S=>{let pc=0;const l={};for(const k in S.sn||{}){const s=SKIN[k],n=skLv(S,k);if(!s||!n)continue;pc+=SKL[s[2]][n-1];if(s[2]===3)l[s[1]]=1}return{pc:+pc.toFixed(2),set:Object.keys(l).length}};
+const SKIN={},SKL=[0,[.5,.6,.7,.8,1,1.1,1.25,1.45,1.7,2],[1,1.2,1.4,1.6,2,2.2,2.5,2.9,3.4,4],[3,3.5,4,4.5,5.5,6,6.5,7.5,8.5,10],[6,7,8,9,11,12,13.5,15.5,17.5,20]],SKM=10,skNeed=l=>l<5?2:3,skLv=(S,k)=>Math.max(0,Math.min(SKM,(S.sn&&S.sn[k])|0)),SKC=[0,60,240,1000,3000],SKD=[0,10,40,200,600];[['c','星河仙衣,焚天戰甲,玄冰凰羽,青木靈裳,紫電雷袍,流金錦袍,墨竹青衫,桃夭粉裳,霜月道袍'],['w','九霄雷殛斧,赤日焚天斧,玄冰裂魄斧,清輝月輪斧,滄浪翻潮斧,青竹斧,玄鐵重斧,桃花斧,琥珀斧'],['m','滄海蒼龍,涅槃火鳳,玄冰麒麟,碧羽青鸞,紫電雷獸,七寶蓮台,醉仙葫蘆,流星飛劍,雲錦飛毯'],['f','星河流轉,烈焰鎏金,玄冰凝晶,紫電游龍,青蓮出水,墨竹清風,桃花流水,祥雲瑞氣,古卷書香']].forEach(a=>a[1].split(',').forEach((n,i)=>SKIN['s'+a[0]+(i+1)]=[n,a[0],i<2?3:i<5?2:1,i+1]));
+// 神話：10 號起，三套各有角色、武器、坐騎。1 滅世魔龍、2 九天雷帝、3 不滅鳳凰
+const MYS=['','滅世魔龍','九天雷帝','不滅鳳凰'],MYN=['','龍滅','雷罰','涅槃'],MYU=['','魔龍滅世','萬雷天牢','鳳臨九霄'];[['c','滅世魔鎧,九霄雷帝袍,不滅鳳羽衣'],['w','屠神魔龍斧,天罰雷神斧,涅槃鳳翎斧'],['m','滅世魔龍,紫霄雷麒麟,不滅金鳳']].forEach(a=>a[1].split(',').forEach((n,i)=>SKIN['s'+a[0]+(10+i)]=[n,a[0],4,10+i]));
+// 穿在身上的神話外觀：[角色,武器,坐騎] 各是第幾套；沒有就回傳 null
+const myOn=S=>{if(!S.sk||!S.sn)return null;const r=['c','w','m'].map(t=>{const k=S.sk[t],s=k&&SKIN[k];return s&&s[2]===4&&skLv(S,k)?s[3]-9:0});return r.some(x=>x)?r:null};
+// 數值：角色（破防、敏捷、復活）、武器（回合、倍率）、坐騎、三件大招（第 3 回合）
+const MY={pen:.2,spd:1.15,rev:.3,w:[0,[4,5.5],[3,3],[4,2.2]],stun:35,wheal:.12,rage:.3,open:1.8,regen:.03,u:[0,7.5,4,2.5],ush:.2};
+const skinSum=S=>{let pc=0,fd=0;const l={};for(const k in S.sn||{}){const s=SKIN[k],n=skLv(S,k);if(!s||!n)continue;pc+=SKL[s[2]][n-1];if(s[2]===4)fd+=n;if(s[2]===3)l[s[1]]=1}return{fd,pc:+pc.toFixed(2),set:Object.keys(l).length}};
 const raidB=p=>Math.round(120*Math.pow(Math.max(100,p),.55)),RGOAL=[500,1000,1600];
 const raidPrize=(rank,goals)=>{const o={xt:10+goals*5,pearl:100+goals*60,cz:100,dew:300+goals*150},x={};if(rank===1){o.xt+=40;o.pearl+=800;o.invite=10;x.tl='t1';x.so='w1';x.gear=1}else if(rank<=3){o.xt+=20;o.pearl+=400;o.invite=5;x.tl='t2';x.gear=0}else if(rank<=10){o.xt+=10;o.pearl+=200;o.invite=2}return{it:o,...x}};
 const rideTier=n=>Math.min(RIDES.length-1,Math.floor(n/20));
@@ -97,17 +103,18 @@ function total(S,swap,church=0){let ascM=1;
   if(S.rg){TACK.forEach((a,i)=>pc[a[1]]+=S.rg[i]*.3);x.fr+=tackSet(S)}
   if(S.tu&&S.tl&&S.tl[S.tu]&&TITLES[S.tu])for(const k in TITLES[S.tu][2])add(k,TITLES[S.tu][2][k]);
   if(S.so){const n=Object.keys(S.so).filter(k=>OUTFIT[k]).length;KEYS.forEach(k=>pc[k]+=n*1.5)}
-  if(S.sn){const z=skinSum(S);KEYS.forEach(k=>pc[k]+=z.pc);if(z.set===4){x.fd+=5;x.fr+=5}}
+  if(S.sn){const z=skinSum(S);KEYS.forEach(k=>pc[k]+=z.pc);x.fd+=z.fd;if(z.set===4){x.fd+=5;x.fr+=5}}
   if(S.asc){const h=Math.max(0,(S.trial||0)-TOP/10);ascM=1+(ASC.pc+h*ASC.per+(S.wy?wLv(S.wx).n*.5:0))/100;x.fd+=ASC.fd;x.fr+=ASC.fr}
   if(S.ar){const q=artAll(S);KEYS.forEach(k=>pc[k]+=q);if(S.ar[S.am]&&!S.noArt){const o=artStat(S.am,S.ar[S.am]);for(const k in o)add(k,o[k])}}
   if(S.vs)KEYS.forEach(k=>pc[k]+=S.vs.length*.4);
   KEYS.forEach(k=>t[k]=Math.round(t[k]*(1+pc[k]/100)*ascM));
   for(const k in x)t[k]=+Math.min(FCAP[k]||1e4,x[k]).toFixed(1);
+  {const y=myOn(S);if(y)t.my=y}
   if(S.asc&&S.wy){t.wy=S.wy;t.wl=wLv(S.wx).n}
   return t}
 function skills(S){const o=[],pl=S.pets[S.pet];if(pl)o.push({n:PETS[S.pet][4],e:5,t:'dmg',v:+(1.4+pl*.06).toFixed(2)});
   S.team.forEach(id=>{const h=HEROES[id],l=S.heroes[id];if(h&&l)o.push({n:h[0]+'・'+h[2],e:h[3],t:h[4],v:+(h[5]*(1+(l-1)*.12)).toFixed(3)})});if(S.ar&&S.ar[S.am])o.push(artSkill(S.am,S.ar[S.am]));return o}
-const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||0)*.6);return Math.round((t.hp*.25+t.atk*2+t.def*4+t.spd*3)*(1+m*.005)*(1+(t.fd||0)*.005)*(1+(t.fr||0)*.008))};
+const power=t=>{let m=0;SK.forEach(k=>m+=(t[k]||0)*(k==='heal'?2:1)+(t['r_'+k]||0)*.6);return Math.round((t.hp*.25+t.atk*2+t.def*4+t.spd*3)*(1+m*.005)*(1+(t.fd||0)*.005)*(1+(t.fr||0)*.008)*(t.my?1+t.my.filter(x=>x).length*.04+(t.my[0]&&t.my[0]===t.my[1]&&t.my[1]===t.my[2]?.05:0):1))};
 function mk(L,m,k,x){const b=base(L),f=fromP(itemP(L,m)*12),t={};KEYS.forEach(q=>t[q]=Math.round((b[q]+f[q])*k));SK.forEach(q=>{t[q]=q==='heal'?0:Math.min(35,3+x*(q==='stun'||q==='dodge'?.5:1));t['r_'+q]=Math.min(30,x*.7)});return t}
 function stage(n){const boss=n%10===0,L=1+n*.8,m=1+n*.026,f=FOES[Math.floor((n-1)/2)%5];
   return{n,ch:Math.ceil(n/10),no:(n-1)%10+1,boss,land:LANDS[Math.floor((n-1)/10)%8],art:f[0],name:boss?'頭目・'+f[1]+'王':f[1],st:mk(L,m,(n<6?.5+n*.06:.92)*(boss?1.14:1),Math.min(24,n*.2)+(boss?3:0)),sk:boss?[{n:'猛撲',e:4,t:'dmg',v:1.5}]:[]}}
@@ -136,27 +143,35 @@ function tierName(lv){if(lv>TOP)return HVN[heaven(lv)]+'重天・'+NUM[(lv-1)%10
 // 道途：1 仙、2 魔、3 妖。特性強度隨道行小幅提升，三條路以模擬調到勝率相當
 const WP={sh:.047,heal:.018,rage:.2,leech:.04,hot:.045,grow:.03,turn:.05},wNeed=n=>60+n*20,wLv=x=>{let n=1,s=Math.max(0,x||0);while(n<30&&s>=wNeed(n))s-=wNeed(n++);return{n,cur:Math.round(s),need:wNeed(n)}},wK=a=>.9+Math.min(30,a.wl||1)*.01;
 function fight(A,B,o={}){
-  const r=o.rng||Math.random,max=o.rounds||20,f=[A,B].map(a=>({...a,h:a.h0||a.hp,sh:a.sh0||0,sk:a.sk||[]})),log=[];let dealt=0,done=0;const stun=[0,0];
+  const r=o.rng||Math.random,max=o.rounds||20,f=[A,B].map(a=>({...a,h:a.h0||a.hp,sh:a.sh0||0,sk:a.sk||[]})),log=[],late=[];let dealt=0,done=0;const stun=[0,0];
   const net=(a,d,k)=>Math.min(ncap[k]||200,Math.max(0,a[k]-(d['r_'+k]||0)));
-  const hurt=(i,n)=>{const d=f[1-i];const ab=Math.min(d.sh,n);d.sh-=ab;d.h=Math.max(0,d.h-(n-ab));if(!i)dealt+=n;if(d.h<=0){done=1;return}const a=f[i];if(a.wy===2)a.h=Math.min(a.hp,a.h+Math.round(Math.min(n,a.hp*.5)*WP.leech*wK(a)));wake(1-i)};
+  const hurt=(i,n)=>{const d=f[1-i];const ab=Math.min(d.sh,n);d.sh-=ab;d.h=Math.max(0,d.h-(n-ab));if(!i)dealt+=n;if(d.h<=0&&d.my&&d.my[0]===3&&!d.rv){d.rv=1;d.h=Math.round(d.hp*MY.rev);late.push({i:1-i,k:'skill',t:'heal',name:'浴火重生',n:d.h})}if(d.h<=0){done=1;return}const a=f[i];if(a.wy===2)a.h=Math.min(a.hp,a.h+Math.round(Math.min(n,a.hp*.5)*WP.leech*wK(a)));wake(1-i)};
   const wake=i=>{const a=f[i];if(a.wk||a.h>a.hp*.5||!(a.wy>1))return;a.wk=1;const z=Math.round(a.hp*(a.wy===2?WP.hot:WP.turn)*wK(a));a.h=Math.min(a.hp,a.h+z);log.push({i,k:'skill',t:'heal',name:a.wy===2?'魔血沸騰':'化形',n:z,h:snap()})};
   const snap=()=>[f[0].h,f[1].h];
-  const dmg=(a,d,m)=>Math.max(1,Math.round(a.atk*a.atk/(a.atk+d.def*2)*rnd(.9,1.1,r)*m*(1+(a.fd||0)/100)*taken(d.fr)*(a.wy===2?1+WP.rage*wK(a)*(1-a.h/a.hp):a.wy===3?1+WP.grow*wK(a)*Math.min(6,a.tn||0):1)));
+  const dmg=(a,d,m)=>Math.max(1,Math.round(a.atk*a.atk/(a.atk+d.def*2)*rnd(.9,1.1,r)*m*(1+(a.fd||0)/100)*taken(a.my&&a.my[0]===1?(d.fr||0)*(1-MY.pen):d.fr)*(a.my&&a.my[2]===1&&a.h<a.hp*.5?1+MY.rage:1)*(a.wy===2?1+WP.rage*wK(a)*(1-a.h/a.hp):a.wy===3?1+WP.grow*wK(a)*Math.min(6,a.tn||0):1)));
   const hit=(i,kind)=>{const a=f[i],d=f[1-i];if(done)return;
     if(r()*100<net(d,a,'dodge'))log.push({i,k:'miss',h:snap()});
     else{const c=r()*100<net(a,d,'crit'),n=dmg(a,d,(c?1.6:1)*(kind?.7:1));hurt(i,n);
       const hl=net(a,d,'heal');if(hl)a.h=Math.min(a.hp,a.h+Math.round(n*hl/100));
       let s=0;if(!done&&!stun[1-i]&&r()*100<net(a,d,'stun')*.6){if(d.wy===1&&!d.wk)d.wk=1;else s=stun[1-i]=1}
-      log.push({i,k:kind||'hit',c,n,s,h:snap()});if(done)return}
+      log.push({i,k:kind||'hit',c,n,s,h:snap()});while(late.length)log.push({...late.shift(),h:snap()});if(done)return}
     if(!kind&&r()*100<net(d,a,'counter'))hit(1-i,'counter');
     if(!done&&(!kind||kind==='combo')&&r()*100<net(a,d,'combo')*(kind?.4:1))hit(i,'combo')};
   const cast=(i,s)=>{const a=f[i],d=f[1-i];let n=0;
     if(s.t==='dmg'){n=dmg(a,d,s.v);hurt(i,n)}else if(s.t==='heal'){n=Math.round(a.hp*s.v);a.h=Math.min(a.hp,a.h+n)}else if(s.t==='shield'){n=Math.round(a.hp*s.v);a.sh=Math.max(a.sh,n)}else if(s.t==='stun'){if(d.wy===1&&!d.wk)d.wk=1;else stun[1-i]=1}
-    log.push({i,k:'skill',t:s.t,name:s.n,n,h:snap()})};
-  const first=A.spd>=B.spd?0:1;let n=0;
+    log.push({i,k:'skill',t:s.t,name:s.n,n,h:snap()});while(late.length)log.push({...late.shift(),h:snap()})};
+  const sp=a=>a.spd*(a.my&&a.my[0]===2?MY.spd:1),first=sp(A)>=sp(B)?0:1;let n=0;
+  const out=()=>{while(late.length)log.push({...late.shift(),h:snap()})},zap=d=>{if(d.wy===1&&!d.wk){d.wk=1;return 0}return 1};
+  // 神話武器與三件大招
+  const myth=i=>{const a=f[i],d=f[1-i],y=a.my;if(!y)return;if(y[2]===3&&n>0&&a.h<a.hp){const z=Math.round(a.hp*MY.regen);a.h=Math.min(a.hp,a.h+z);log.push({i,k:'skill',t:'heal',name:'金鳳護體',n:z,h:snap()})}
+    const w=y[1],blow=(v,name,u)=>{const z=dmg(a,d,v);hurt(i,z);log.push({i,k:'skill',t:'dmg',name,n:z,h:snap(),my:y[1]||y[0],u});out()};
+    if(w&&(n+1)%MY.w[w][0]===0){blow(MY.w[w][1],MYN[w]);if(done)return;if(w===2&&r()*100<MY.stun&&zap(d))stun[1-i]=1;if(w===3){const z=Math.round(a.hp*MY.wheal);a.h=Math.min(a.hp,a.h+z);log.push({i,k:'skill',t:'heal',name:'涅槃之火',n:z,h:snap()})}}
+    if(n===2&&y[0]&&y[0]===y[1]&&y[1]===y[2]){blow(MY.u[w],MYU[w],1);if(done)return;if(w===2&&zap(d))stun[1-i]=1;if(w===3){const z=Math.round(a.hp*MY.ush);a.sh=Math.max(a.sh,z);log.push({i,k:'skill',t:'shield',name:'鳳翼天護',n:z,h:snap()})}}};
+  for(const i of[first,1-first]){const a=f[i];if(a.my&&a.my[2]===2&&!done){const z=dmg(a,f[1-i],MY.open);hurt(i,z);log.push({i,k:'skill',t:'dmg',name:'雷麟踏空',n:z,h:snap(),my:2});out()}}
   [0,1].forEach(i=>{const a=f[i];if(a.wy===1){const z=Math.round(a.hp*WP.sh*wK(a));a.sh+=z;log.push({i,k:'skill',t:'shield',name:'護體仙光',n:z,h:snap()})}});
   for(;n<max&&!done;n++)for(const i of[first,1-first]){if(done)break;
     {const a=f[i];a.tn=n;if(a.wy===1&&n>0&&a.h<a.hp){const z=Math.round(a.hp*WP.heal*wK(a));a.h=Math.min(a.hp,a.h+z);log.push({i,k:'skill',t:'heal',name:'天人合一',n:z,h:snap()})}}
+    if(f[i].my){myth(i);if(done)break}
     for(const s of f[i].sk)if(!done&&(n+1)%s.e===0)cast(i,s);if(done)break;
     if(stun[i]){stun[i]=0;log.push({i,k:'stun',h:snap()});continue}hit(i)}
   return{win:f[1].h<=0,log,dealt,rounds:n}}
@@ -216,6 +231,6 @@ const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pear
 function upQ(it){const q=Math.min(Q.length-1,it.q+1);if(q===it.q)return it;const k=Q[q][2]/Q[it.q][2],o={...it,q,x:{}};KEYS.forEach(x=>o[x]=Math.round(it[x]*k));for(const x in it.x)o.x[x]=+Math.min(999,it.x[x]*(q+1)/(it.q+1)).toFixed(1);return o}
 // 比武大會獎勵：冠軍、亞軍、4 強、8 強…128 強
 const CUPZ=[['冠軍',{pearl:5000,dew:8000,xt:100,ess:600,invite:20},'t5','a4'],['亞軍',{pearl:3000,dew:5000,xt:60,ess:400,invite:12},'t6','a5'],['4 強',{pearl:2000,dew:3500,xt:40,ess:280,invite:8},'t7','a6'],['8 強',{pearl:1200,dew:2500,xt:30,ess:200,invite:5},'t8'],['16 強',{pearl:800,dew:1800,xt:20,ess:140,invite:3},'t9'],['32 強',{pearl:550,dew:1300,xt:15,ess:100,invite:2},'t10'],['64 強',{pearl:400,dew:900,xt:10,ess:60},'t11'],['128 強',{pearl:250,dew:600,xt:5,ess:30},'t12']];
-const api={SKIN,SKL,SKM,skNeed,skLv,SKC,SKD,skinSum,fromP,itemP,WP,wNeed,wLv,wK,gCap,CUPZ,FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={MYS,MYN,MYU,MY,myOn,SKIN,SKL,SKM,skNeed,skLv,SKC,SKD,skinSum,fromP,itemP,WP,wNeed,wLv,wK,gCap,CUPZ,FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
