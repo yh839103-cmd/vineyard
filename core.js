@@ -66,6 +66,9 @@ const TACK=[['鞍','hp'],['韁','atk'],['甲','def'],['蹬','spd']],tackCost=l=>
 // 限定稱號與外觀：名稱、顏色或種類、加成
 const TITLES={t5:['天下第一','#d43a3a',{atk:10,hp:10,fd:5,fr:5}],t6:['絕世無雙','#8fa6c8',{atk:8,hp:8,fd:3,fr:3}],t7:['一代宗師','#c8742a',{atk:6,hp:6,fd:2,fr:2}],t8:['名震天下','#8a3fd0',{atk:5,hp:5,fd:1}],t9:['江湖豪俠','#2f6fd0',{atk:4,hp:4}],t10:['後起之秀','#1f8f78',{atk:3,hp:3}],t11:['初露鋒芒','#5a8a3a',{atk:2,hp:2}],t12:['敢戰之士','#6f7680',{hp:2}],t4:['人間至尊','#c99a1e',{atk:10,hp:10}],t1:['弒仙者','#ff6a3a',{atk:8,fd:5}],t2:['逆仙者','#b98aff',{hp:6,fd:3}],t3:['誅王先鋒','#3fc2ae',{def:5,fr:1}]};
 const OUTFIT={w1:['弒仙神斧','w',0,'圍剿仙王第一名'],w2:['霜天戰斧','w',60],a1:['焚天光環','a',45],a2:['霜月光環','a',45],a3:['幻紫光環','a',45],m1:['九霄雲輦','m',90],a4:['萬劍朝宗','a',0,'比武大會冠軍'],a5:['霜刃凌空','a',0,'比武大會亞軍'],a6:['青鋒護體','a',0,'比武大會 4 強']};
+// 抽獎外觀：名稱、類別（c 角色、w 武器、m 坐騎、f 聊天框）、等級（3 傳說、2 史詩、1 稀有）；擁有就加四項屬性
+const SKIN={},SKP=[0,.5,1,3],SKC=[0,60,240,1000],SKD=[0,10,40,200];[['c','星河仙衣,焚天戰甲,玄冰凰羽,青木靈裳,紫電雷袍,流金錦袍,墨竹青衫,桃夭粉裳,霜月道袍'],['w','九霄雷殛斧,赤日焚天斧,玄冰裂魄斧,清輝月輪斧,滄浪翻潮斧,青竹斧,玄鐵重斧,桃花斧,琥珀斧'],['m','滄海蒼龍,涅槃火鳳,玄冰麒麟,碧羽青鸞,紫電雷獸,七寶蓮台,醉仙葫蘆,流星飛劍,雲錦飛毯'],['f','星河流轉,烈焰鎏金,玄冰凝晶,紫電游龍,青蓮出水,墨竹清風,桃花流水,祥雲瑞氣,古卷書香']].forEach(a=>a[1].split(',').forEach((n,i)=>SKIN['s'+a[0]+(i+1)]=[n,a[0],i<2?3:i<5?2:1,i+1]));
+const skinSum=S=>{let pc=0;const l={};for(const k in S.sn||{}){const s=SKIN[k];if(!s)continue;pc+=SKP[s[2]];if(s[2]===3)l[s[1]]=1}return{pc,set:Object.keys(l).length}};
 const raidB=p=>Math.round(120*Math.pow(Math.max(100,p),.55)),RGOAL=[500,1000,1600];
 const raidPrize=(rank,goals)=>{const o={xt:10+goals*5,pearl:100+goals*60,cz:100,dew:300+goals*150},x={};if(rank===1){o.xt+=40;o.pearl+=800;o.invite=10;x.tl='t1';x.so='w1';x.gear=1}else if(rank<=3){o.xt+=20;o.pearl+=400;o.invite=5;x.tl='t2';x.gear=0}else if(rank<=10){o.xt+=10;o.pearl+=200;o.invite=2}return{it:o,...x}};
 const rideTier=n=>Math.min(RIDES.length-1,Math.floor(n/20));
@@ -94,6 +97,7 @@ function total(S,swap,church=0){let ascM=1;
   if(S.rg){TACK.forEach((a,i)=>pc[a[1]]+=S.rg[i]*.3);x.fr+=tackSet(S)}
   if(S.tu&&S.tl&&S.tl[S.tu]&&TITLES[S.tu])for(const k in TITLES[S.tu][2])add(k,TITLES[S.tu][2][k]);
   if(S.so){const n=Object.keys(S.so).filter(k=>OUTFIT[k]).length;KEYS.forEach(k=>pc[k]+=n*1.5)}
+  if(S.sn){const z=skinSum(S);KEYS.forEach(k=>pc[k]+=z.pc);if(z.set===4){x.fd+=5;x.fr+=5}}
   if(S.asc){const h=Math.max(0,(S.trial||0)-TOP/10);ascM=1+(ASC.pc+h*ASC.per+(S.wy?wLv(S.wx).n*.5:0))/100;x.fd+=ASC.fd;x.fr+=ASC.fr}
   if(S.ar){const q=artAll(S);KEYS.forEach(k=>pc[k]+=q);if(S.ar[S.am]&&!S.noArt){const o=artStat(S.am,S.ar[S.am]);for(const k in o)add(k,o[k])}}
   if(S.vs)KEYS.forEach(k=>pc[k]+=S.vs.length*.4);
@@ -212,6 +216,6 @@ const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pear
 function upQ(it){const q=Math.min(Q.length-1,it.q+1);if(q===it.q)return it;const k=Q[q][2]/Q[it.q][2],o={...it,q,x:{}};KEYS.forEach(x=>o[x]=Math.round(it[x]*k));for(const x in it.x)o.x[x]=+Math.min(999,it.x[x]*(q+1)/(it.q+1)).toFixed(1);return o}
 // 比武大會獎勵：冠軍、亞軍、4 強、8 強…128 強
 const CUPZ=[['冠軍',{pearl:5000,dew:8000,xt:100,ess:600,invite:20},'t5','a4'],['亞軍',{pearl:3000,dew:5000,xt:60,ess:400,invite:12},'t6','a5'],['4 強',{pearl:2000,dew:3500,xt:40,ess:280,invite:8},'t7','a6'],['8 強',{pearl:1200,dew:2500,xt:30,ess:200,invite:5},'t8'],['16 強',{pearl:800,dew:1800,xt:20,ess:140,invite:3},'t9'],['32 強',{pearl:550,dew:1300,xt:15,ess:100,invite:2},'t10'],['64 強',{pearl:400,dew:900,xt:10,ess:60},'t11'],['128 強',{pearl:250,dew:600,xt:5,ess:30},'t12']];
-const api={fromP,itemP,WP,wNeed,wLv,wK,gCap,CUPZ,FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={SKIN,SKP,SKC,SKD,skinSum,fromP,itemP,WP,wNeed,wLv,wK,gCap,CUPZ,FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
