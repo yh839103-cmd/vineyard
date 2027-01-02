@@ -3,9 +3,11 @@
 const SLOTS=[['helmet','束髮玉冠'],['breast','護心寶甲'],['belt','靈玉腰帶'],['shoes','踏雲靴'],['shield','玄龜盾'],['sword','青鋒飛劍'],['staff','銀絲拂塵'],['cloak','流雲道袍'],['lamp','琉璃魂燈'],['harp','七弦古琴'],['cross','雙魚玉佩'],['scroll','五行符籙']];
 // 品質：名稱、顏色、數值倍率
 const Q=[['凡器','#8b8f98',1],['良器','#4f9f63',1.22],['靈器','#3a86d0',1.5],['寶器','#9159d6',1.85],['玄器','#e08a2a',2.3],['地器','#d23f4c',2.9],['天器','#dcb52a',3.7],['神器','#25bdb6',4.8],
-  ['仙器','#5f6df0',6.2],['聖器','#e0559b',8],['帝器','#6fae1a',10.4],['道器','#7f93b8',13.5],['鴻蒙器','#ff5fd0',17.5],['混元器','#f5f0ff',22.5]];
-// 最後兩階只有飛升的人砍得到；QM 是凡間品質數，asc 是目前玩家的重天（0 為未飛升）
-const QM=12;let ascN=0;const setAsc=h=>{ascN=Math.max(0,Math.min(9,h|0))},qTop=()=>ascN?Q.length:QM;
+  ['仙器','#5f6df0',6.2],['聖器','#e0559b',8],['帝器','#6fae1a',10.4],['道器','#7f93b8',13.5],['鴻蒙器','#ff5fd0',17.5],['混元器','#f5f0ff',22.5],
+  ['太初器','#e8590c',29],['無極器','#0891d1',38],['造化器','#a31fe0',50],['永恆器','#d6004f',66],['歸一器','#a87800',87]];
+// 鴻蒙器以上只有飛升的人砍得到；QM 是凡間品質數，asc 是目前玩家的重天（0 為未飛升）。
+// NQ：太初器以上的基本機率與需要的重天，仙藤 20 級後每級再多 6%、每多一重天多 15%；setNew 是開放開關
+const QM=12;let ascN=0;const setAsc=h=>{ascN=Math.max(0,Math.min(9,h|0))},NQ=[[.001,1],[.00022,1],[.00004,1],[.000012,2],[.000004,3]];let newQ=false;const setNew=v=>{newQ=!!v},qTop=()=>ascN?QM+2+(newQ?NQ.filter(x=>ascN>=x[1]).length:0):QM;
 const SEC=[['crit','暴擊','攻擊有機率造成高額傷害'],['combo','連擊','攻擊後有機率再攻擊一次'],['dodge','閃避','有機率完全避開攻擊'],['counter','反擊','被攻擊時有機率還手'],['heal','吸血','把造成的傷害一部分轉為血量'],['stun','擊暈','攻擊有機率讓對方停一回合']];
 const SK=SEC.map(s=>s[0]),KEYS=['hp','atk','def','spd'],KN={hp:'血量',atk:'攻擊',def:'防禦',spd:'敏捷'};
 SEC.forEach(s=>{KN[s[0]]=s[1];KN['r_'+s[0]]='抗'+s[1]});
@@ -41,7 +43,7 @@ const itemP=(L,m)=>(8+L*2.2)*(1+L*.015)*m;
 const fromP=p=>({hp:p*4,atk:p*.6,def:p*.18,spd:p*.12});
 // 師徒贈寶：裝備強度、依品質等級估計的強度、把等級降到徒弟用得上
 const gv=it=>(it.hp/4+it.atk/.6+it.def/.18+it.spd/.12)/4,gq=(q,l)=>itemP(l,Q[q][2]),gmax=it=>{const m=fromP(itemP(it.l,Q[it.q][2])*1.4);KEYS.forEach(k=>it[k]=Math.min(it[k],Math.ceil(m[k])+1));return it},fitLv=(it,L)=>{const o={...it,x:{...it.x}};if(it.l>L){const f=itemP(L,1)/itemP(it.l,1);o.l=L;KEYS.forEach(k=>o[k]=Math.max(1,Math.round(it[k]*f)))}return o},MENTOR={fee:100,bot:3,botFee:3,max:3,out:3,up:3,days:3};
-function odds(v){const c=(v-1)*.3,w=Q.map((_,q)=>q>=QM||q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b)||1,hi=ascN&&v>=20?[.03+ascN*.01,.003+ascN*.0022]:[0,0],k=1-hi[0]-hi[1];return w.map((x,q)=>q===QM?hi[0]:q===QM+1?hi[1]:x/s*k)}
+function odds(v){const c=(v-1)*.3,w=Q.map((_,q)=>q>=QM||q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b)||1,hi=ascN&&v>=20?[.03+ascN*.01,.003+ascN*.0022,...NQ.map(n=>newQ&&ascN>=n[1]?n[0]*(1+(v-20)*.06)*(1+(ascN-1)*.15):0)]:[0,0],k=1-hi.reduce((a,b)=>a+b,0);return w.map((x,q)=>q>=QM?hi[q-QM]||0:x/s*k)}
 function roll(L,v,r=Math.random){
   let x=r(),q=0;const o=odds(v);while(q<Q.length-1&&(x-=o[q])>0)q++;while(q>0&&!o[q])q--;
   const s=Math.floor(r()*12),l=Math.max(1,L+Math.floor(rnd(-2,3,r))),p=itemP(l,Q[q][2])*rnd(.86,1.14,r),st=fromP(p),it={s,q,l,x:{}};
@@ -228,9 +230,9 @@ function rlFoe(t,f,b){const boss=f%5===0,o=rlSum(b),z=Math.max(0,f-10),d0=t.atk*
 const rlGain=(f,b)=>{const boss=f%5===0;return{ess:Math.round((14+3*Math.min(f,15))*(boss?2.2:1)*(1+(rlSum(b).ess||0)/100)),sh:boss?Math.min(5,1+f/5):0}};
 const WAR={len:900,atk:3,max:9,min:3,win:{pearl:200,dew:500,grape:50},draw:{pearl:120,dew:300},lose:{pearl:60,dew:200}};
 // 飛升淬鍊：品質升一階，四維照品質倍率放大，特殊屬性也跟著變強
-function upQ(it){const q=Math.min(Q.length-1,it.q+1);if(q===it.q)return it;const k=Q[q][2]/Q[it.q][2],o={...it,q,x:{}};KEYS.forEach(x=>o[x]=Math.round(it[x]*k));for(const x in it.x)o.x[x]=+Math.min(999,it.x[x]*(q+1)/(it.q+1)).toFixed(1);return o}
+function upQ(it){const q=Math.min(QM+1,it.q+1);if(q<=it.q)return it;const k=Q[q][2]/Q[it.q][2],o={...it,q,x:{}};KEYS.forEach(x=>o[x]=Math.round(it[x]*k));for(const x in it.x)o.x[x]=+Math.min(999,it.x[x]*(q+1)/(it.q+1)).toFixed(1);return o}
 // 比武大會獎勵：冠軍、亞軍、4 強、8 強…128 強
 const CUPZ=[['冠軍',{pearl:5000,dew:8000,xt:100,ess:600,invite:20},'t5','a4'],['亞軍',{pearl:3000,dew:5000,xt:60,ess:400,invite:12},'t6','a5'],['4 強',{pearl:2000,dew:3500,xt:40,ess:280,invite:8},'t7','a6'],['8 強',{pearl:1200,dew:2500,xt:30,ess:200,invite:5},'t8'],['16 強',{pearl:800,dew:1800,xt:20,ess:140,invite:3},'t9'],['32 強',{pearl:550,dew:1300,xt:15,ess:100,invite:2},'t10'],['64 強',{pearl:400,dew:900,xt:10,ess:60},'t11'],['128 強',{pearl:250,dew:600,xt:5,ess:30},'t12']];
-const api={MYS,MYN,MYU,MY,myOn,SKIN,SKL,SKM,skNeed,skLv,SKC,SKD,skinSum,fromP,itemP,WP,wNeed,wLv,wK,gCap,CUPZ,FFIN,taken,QM,setAsc,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
+const api={MYS,MYN,MYU,MY,myOn,SKIN,SKL,SKM,skNeed,skLv,SKC,SKD,skinSum,fromP,itemP,WP,wNeed,wLv,wK,gCap,CUPZ,FFIN,taken,QM,setAsc,setNew,NQ,qTop,upQ,TOP,HMAX,HVN,heaven,xeCap,ascReady,ASC,IDLE,idleCap,idleRate,idlePrice,ARTS,AK,ASTAR,AOPEN,artCap,artCost,artStat,artSkill,artAll,BUFF,RL,rlSum,rlPick,rlMe,rlFoe,rlGain,WAR,gv,gq,gmax,fitLv,MENTOR,MULT,TITLES,OUTFIT,raidB,RGOAL,raidPrize,RUNE,RUNE_LV,rune,BONDS,bondMul,FMARK,VQ,TACK,tackCost,tackSet,CZ_DAY,PACKS,packQ,gearOf,FIN,realm,TR,MK,market,SHOP,box,PEARL_MS,SLOTS,Q,SEC,SK,KN,FRUIT,PETS,HEROES,RIDES,RES,DROPS,TIERS,KEYS,odds,roll,drops,rideTier,total,skills,power,stage,trial,tower,need,HIT_XP,coinOf,vineCost,vineMin,petCost,rideCost,churchLv,capped,gain,tierName,fight,bossTier,plot,fresh,mk};
 if(typeof module!=='undefined')module.exports=api;else g.C=api;
 })(this);
