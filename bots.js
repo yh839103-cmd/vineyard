@@ -28,8 +28,11 @@ let agm={};function autoG(t){const key=t+'|'+stamp;if(agm[key])return agm[key];i
 const joined=(b,t)=>t>=J(b);
 // 某個時間點的養成進度：前面快、後面慢，之後仍會穩定小幅成長
 function grow(b,t){const q=TYPE[b.ty],o=ord[b.i],d=Math.max(0,W(t)-T0-b.join)/DAY*RATE*(.8+q[1]*.3);let dd=d,fed=0;if(o)dd+=Math.max(0,t-o.t)/DAY*.2*RATE;fed=Math.min(14,Math.sqrt(fedAt(b,o,t)/3000));dd+=fed*.35;
-  const p=.05*(1-Math.exp(-dd*16))+.95*(1-Math.exp(-dd/b.tau))+dd*.004,w=q[3],s=w.reduce((a,x)=>a+x,0),dir=o&&DIR[o.d]&&DIR[o.d][1],mix=dir?Math.min(.75,Math.max(0,t-o.t)/DAY*.25+.12):0,ws=dir?dir.reduce((a,x)=>a+x,0):1;
-  const v=w.map((x,i)=>.55+.45*((x/s)*5*(1-mix)+(dir?dir[i]/ws*5*mix:0)));return{p,v,lv:Math.min(332,Math.max(1,Math.round(1+(aim(b,t)-1)*Math.min(1.25,p)*(.9+.1*v[0]))))}}
+  const p=.05*(1-Math.exp(-dd*16))+.95*(1-Math.exp(-dd/b.tau))+dd*.004,w=q[3],s=w.reduce((a,x)=>a+x,0),dir=o&&DIR[o.d]&&DIR[o.d][1],mix=dir?Math.min(.75,Math.max(0,t-o.t)/DAY*.25+.12)*(1-.85*upZ(b,t)):0,ws=dir?dir.reduce((a,x)=>a+x,0):1;
+  const v=w.map((x,i)=>.55+.45*((x/s)*5*(1-mix)+(dir?dir[i]/ws*5*mix:0)));return upG(b,t,{p,v,lv:Math.min(332,Math.max(1,Math.round(1+(aim(b,t)-1)*Math.min(1.25,p)*(.9+.1*v[0]))))})}
+// 閉關突破：名單上的道友在 a 到 e 之間慢慢變強，之後保持；l 是 {編號:[目標等級,養成倍數]}
+let UA=9e15,UE=9e15,UL={};const upZ=(b,t)=>{const u=UL[b.i];if(!u||t<=UA)return 0;const x=Math.min(1,(t-UA)/(UE-UA));return x*x*(3-2*x)};
+function upG(b,t,g){const z=upZ(b,t);if(!z)return g;const u=UL[b.i];return{p:g.p,v:g.v.map(x=>x*(1+u[1]*z)),lv:Math.max(g.lv,Math.round(g.lv+(u[0]-g.lv)*z))}}
 // 加速期間把目標等級慢慢往上拉；最高不超過 332 級，留給真人去飛升
 function aim(b,t){if(!BU||t<=BA)return b.lv;const z=Math.min(1,(t-BA)/(BE-BA));return b.lv+(Math.min(300,b.lv*(1+BU))-b.lv)*z}
 let cache={},stamp=0;
@@ -71,6 +74,6 @@ const list=t=>N?base.slice(0,N).filter(b=>joined(b,t)).map(b=>one(b,t)):[];
 const get=(id,t)=>{const m=/^bot(\d+)$/.exec(id||''),b=m&&base[+m[1]];return b&&b.i<N&&joined(b,t)?one(b,t):undefined};
 // 交情：資助越多越熟；0～5 顆心
 const heart=b=>{const o=ord[b.i];return o?Math.min(5,1+Math.floor(Math.sqrt((o.f||0)/400))):0};
-g.BOTS={setPupils,pure,setGuilds,setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);const z=c.boost;if(z&&z.e>z.a&&z.k>=1){BA=+z.a;BE=+z.e;BK=Math.min(200,+z.k);BU=Math.max(0,Math.min(2,+z.u||0))}else{BA=BE=9e15;BK=1;BU=0}agm={};fm={};cache={};stamp++}};
+g.BOTS={setPupils,pure,setGuilds,setEvents,fight,hurt,past,wallet,chops,setGifts,got,news,rng,base,TYPE,DIR,grow,one,list,get,heart,setOrders,joined,get stamp(){return stamp},get n(){return N},get t0(){return T0},conf(c){if(!c)return;N=Math.max(0,Math.min(100,c.n|0));if(c.t0)T0=+c.t0;if(c.rate>0)RATE=Math.min(5,+c.rate);const z=c.boost;if(z&&z.e>z.a&&z.k>=1){BA=+z.a;BE=+z.e;BK=Math.min(200,+z.k);BU=Math.max(0,Math.min(2,+z.u||0))}else{BA=BE=9e15;BK=1;BU=0}const y=c.up;UL={};if(y&&y.e>y.a&&y.l){UA=+y.a;UE=+y.e;for(const i in y.l){const q=y.l[i];if(base[i]&&Array.isArray(q))UL[i]=[Math.max(1,Math.min(332,q[0]|0)),Math.max(0,Math.min(5,+q[1]||0))]}}else UA=UE=9e15;agm={};fm={};cache={};stamp++}};
 if(typeof module!=='undefined')module.exports=g.BOTS;
 })(typeof window!=='undefined'?window:globalThis);
