@@ -113,7 +113,7 @@ addEventListener('touchstart',e=>fing=e.touches.length,{passive:true,capture:tru
 function refresh(){if(win&&!win.o.still&&!$('#mo').hidden)draw()}
 function soft(){if(!touching())return refresh();if(!later)later=setTimeout(()=>{later=0;soft()},400)}
 // 整個網頁固定不動，只有選單內容可以滑
-addEventListener('touchmove',e=>{if(e.touches.length>1||!e.cancelable)return;const t=e.target,b=t.closest&&(t.closest('#ch')||t.closest('.bd'));if(!(b&&b.scrollHeight>b.clientHeight+1)&&t.type!=='range')e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(e.touches.length>1||!e.cancelable)return;const t=e.target;let b=t.nodeType===1?t:t.parentElement;while(b&&b!==document.body&&!(b.scrollHeight>b.clientHeight+1&&/auto|scroll/.test(getComputedStyle(b).overflowY))&&!(b.scrollWidth>b.clientWidth+1&&/auto|scroll/.test(getComputedStyle(b).overflowX)))b=b.parentElement;if((!b||b===document.body)&&t.type!=='range')e.preventDefault()},{passive:false});
 function close(){$('#mo').hidden=true;$('#mo').innerHTML='';win=null;SC.calm=false;if(pendW){pendW=false;setTimeout(()=>{if(S&&S.pend&&!win&&!fightNow)showPend()},120)}}
 const pb=(a,b,t)=>`<div class="pb"><u style="width:${Math.min(100,a/b*100)}%"></u><span>${t||fmt(a)+' / '+fmt(b)}</span></div>`;
 // 對方、我、相差：綠色是我比較高
