@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #ava{grid-row:span 2;width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:#2b5f78;overflow:hidden;box-shadow:0 0 0 2px var(--deep)}#ava img{transform:scale(1.12) translateY(3px)}
 .row{display:flex;align-items:center;gap:8px}#nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:44px;text-shadow:0 1px 3px #000}
 #net{margin-left:auto;flex:none;font-size:13px;font-weight:700;height:24px;padding:0 8px;border-radius:12px;background:#081420c0;white-space:nowrap}
-#pw{flex:none;font-size:21px;line-height:1.1;padding:3px 16px 4px;color:#fff0c0;background:linear-gradient(90deg,#8e231e,#d0602f);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:nowrap}
+#pw{border:0;flex:none;font-size:21px;line-height:1.1;padding:3px 16px 4px;color:#fff0c0;background:linear-gradient(90deg,#8e231e,#d0602f);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:nowrap}
 .cur{display:flex;align-items:center;gap:3px;background:#081420c0;border-radius:20px;padding:1px 10px 1px 3px;font-weight:700;font-size:13px;height:24px;white-space:nowrap}.cur img{width:21px;height:21px}
 #ev{position:absolute;top:70px;left:6px;right:6px;display:grid;grid-template-columns:repeat(6,1fr);gap:3px 2px}
 .ic{position:relative;display:flex;flex-direction:column;align-items:center;min-height:52px}.ic i{width:41px;height:41px;border-radius:50%;background:radial-gradient(circle at 50% 28%,#3b8296,#123246);border:2px solid var(--gold);box-shadow:0 2px 0 #081420,inset 0 0 0 2px #08142055;display:grid;place-items:center}.ic i img{width:34px}
@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .its{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}.tl{position:relative;display:flex;flex-direction:column;align-items:center;padding:5px 3px;border-radius:10px;background:#ecd9b4;border:3px solid #cdb283;font-weight:700;font-size:13px;min-height:44px}.tl img{width:60px;height:60px;object-fit:contain}.tl.sel{border-color:var(--wine);background:#ffe08e}.tl.no{opacity:.55}.tl small{font-size:13px;color:var(--mute)}
 .od{width:100%;border-collapse:collapse;font-weight:700}.od td,.od th{padding:4px 8px;text-align:center;font-size:13px}.od tr td{color:#fff;text-shadow:0 1px 2px #0009;border-bottom:2px solid var(--cream)}
 .big{height:150px;display:grid;place-items:center;background:radial-gradient(#fff6,#0000 60%),linear-gradient(#8fcbd8,#fbe6c0 74%,#8dbb72 75%);border-radius:14px;margin-bottom:10px}.big img{height:142px}
-.pb{height:20px;border-radius:10px;background:#1c3a4a;overflow:hidden;position:relative;color:#fff;text-align:center;font-size:13px;line-height:20px;font-weight:700;margin:6px 0}.pb u{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e9a83c,#b96f22)}.pb span{position:relative;text-shadow:0 1px 2px #000}
+.pw2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pw2>div{background:#ece0c2;border-radius:10px;padding:8px;text-align:center}.pw2 b{display:block;font-size:24px;color:#a32c4b}.pw2 small{display:block}.pw2 u,.pwr u{display:block;height:8px;border-radius:4px;background:#cdbf9c;overflow:hidden;margin:4px 0;text-decoration:none}.pw2 i,.pwr i{display:block;height:100%;background:linear-gradient(90deg,#8e231e,#e08a3a)}.pwr{width:100%;border:0;font:inherit;color:inherit;text-align:left}.pwr>div{min-width:0}.pwl{display:flex;justify-content:space-between;gap:8px}.pwl span{white-space:nowrap}.pwl b,.pwr .mut b{display:inline}.pwr .mut{line-height:1.6}button.pwr::after{content:"›";font-size:22px;color:#a32c4b}.pb{height:20px;border-radius:10px;background:#1c3a4a;overflow:hidden;position:relative;color:#fff;text-align:center;font-size:13px;line-height:20px;font-weight:700;margin:6px 0}.pb u{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e9a83c,#b96f22)}.pb span{position:relative;text-shadow:0 1px 2px #000}
 .tabs{display:flex;gap:6px;margin-bottom:11px}.tabs button{flex:1;min-height:40px;border-radius:9px;background:#d8ccac;font-weight:900}.tabs .on{background:#1f5f70;color:#ffe9b0}
 input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9px;background:#fff;color:var(--ink);padding:6px 10px;font-size:16px}label{display:block;font-weight:700;margin:9px 0}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;height:24px;min-height:0;accent-color:#1f7f86}
 #ch{height:46vh;max-height:380px;overflow-y:auto;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}.msg{display:flex;gap:8px;margin-bottom:9px}.msg .fa{width:36px;height:36px}.msg p{margin:1px 0 0;background:#ece0c2;border-radius:4px 12px 12px;padding:5px 10px;overflow-wrap:anywhere}.msg.me{flex-direction:row-reverse;text-align:right}.msg.me p{background:#ffe08e;border-radius:12px 4px 12px 12px;text-align:left}
@@ -125,7 +125,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.cur{min-width:0}.cur i
 </style></head><body>
 <div id="app">
  <div id="stage"><canvas id="c" aria-label="浮空仙島與仙藤的 3D 場景"></canvas>
-  <div id="top"><button id="ava" data-a="me" aria-label="我的角色"></button><div class="row"><span id="nm"></span><span id="pw" class="serif"></span><button id="net" data-a="sync" aria-label="同步狀態"></button></div><div class="row" id="curs"></div></div>
+  <div id="top"><button id="ava" data-a="me" aria-label="我的角色"></button><div class="row"><span id="nm"></span><button id="pw" class="serif" data-a="pwa" aria-label="戰力分析"></button><button id="net" data-a="sync" aria-label="同步狀態"></button></div><div class="row" id="curs"></div></div>
   <div id="ev"></div><button id="evb" data-a="raid" hidden></button><button id="mbx" data-a="mail" aria-label="郵件"></button><button id="dmb" data-a="dm" aria-label="開關彈幕"></button><button id="arb" data-a="art" aria-label="本命法寶"></button><button id="wyb" data-a="way" style="display:none" aria-label="道途"></button><button id="cpb" data-a="cal" style="display:none" aria-label="活動日曆"></button><button id="idb" data-a="idle" aria-label="掛機收益"></button><button id="rcg" data-a="shop" data-v="g" aria-label="充值禮包"></button><div id="chg" hidden></div><div id="lvl" class="serif"></div>
   <div id="xp"><div class="bar"><u></u><span></span></div><button class="btn s" data-a="trial" id="trb">渡劫</button></div>
   <button id="st" data-a="attr" aria-label="查看完整屬性"></button></div>
@@ -145,14 +145,14 @@ function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagNam
 function go(){clearTimeout(t);t=setTimeout(fit,120)}fit();addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('pageshow',go);if(vv)vv.addEventListener('resize',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
-<script src="post.js?v=62"></script>
+<script src="post.js?v=63"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=62"></script>
-<script src="net.js?v=62"></script>
-<script src="core.js?v=62"></script>
-<script src="models.js?v=62"></script>
-<script src="sfx.js?v=62"></script><script src="scene.js?v=62"></script>
-<script src="bots.js?v=62"></script><script src="botchat.js?v=62"></script><script src="game.js?v=62"></script>
+<script src="config.js?v=63"></script>
+<script src="net.js?v=63"></script>
+<script src="core.js?v=63"></script>
+<script src="models.js?v=63"></script>
+<script src="sfx.js?v=63"></script><script src="scene.js?v=63"></script>
+<script src="bots.js?v=63"></script><script src="botchat.js?v=63"></script><script src="game.js?v=63"></script>
 </body></html>
