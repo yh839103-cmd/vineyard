@@ -823,7 +823,9 @@ function calBtn(){const e=$('#cpb');if(!S||!S.lv||gone||shut){e.style.display='n
 // 時間在 status.json 的 cup。報名時把自己的數值存到 ev/<場次>/<自己>，開打前都會自動更新；截止後大家讀同一份名單，
 // 用場次編號當亂數種子各自算，結果每個人看到都一樣。辦完到領獎前（七天）不要改戰鬥公式和 bots 設定，不然晚領的人名次會變
 const CLK=3e4,CSH=45e3,CRN=['128 強','64 強','32 強','16 強','8 強','4 強','決賽'];
-const cupCfg=()=>{const c=cfg.cup,a=c?num(c.at,0,1e15):0;return a?{id:'c'+Math.round(a/1e3),at:a,rd:(c.rd?num(c.rd,50,600):120)*1e3}:null},cupOf=id=>{const c=cupCfg();return c&&c.id===id?c:{id,at:+id.slice(1)*1e3,rd:12e4}};
+// 臨時延後開打的場次：編號、名單、籤位照原本時間，只有開打時間改這裡（要留著，晚領獎的人才算得出一樣的名次）
+const CUPMV={c1798898400:17989002e5},cupMk=(id,a,rd)=>({id,at:CUPMV[id]||a,a0:a,rd});
+const cupCfg=()=>{const c=cfg.cup,a=c?num(c.at,0,1e15):0;return a?cupMk('c'+Math.round(a/1e3),a,(c.rd?num(c.rd,50,600):120)*1e3):null},cupOf=id=>{const c=cupCfg();return c&&c.id===id?c:cupMk(id,+id.slice(1)*1e3,12e4)};
 const cupFin=c=>c.at+6*c.rd+CSH,cupSh=(c,k,t)=>t>=c.at+k*c.rd+CSH,cupK=(c,t)=>Math.max(0,Math.min(6,Math.floor((t-c.at)/c.rd)));
 const cupSt=['hp','atk','def','spd',...C.SK,...C.SK.map(k=>'r_'+k),'fd','fr'];
 const cupSnap=()=>{const t=stats();return{n:S.name,l:myL(),lv:S.lv,p:pow(),pt:S.pet,s:cupSt.map(k=>t[k]||0),w:t.wy?[t.wy,t.wl]:0,y:t.my||0,k:C.skills(S).slice(0,5).map(s=>[s.n.slice(0,10),s.e,s.t,s.v])}};
@@ -831,7 +833,7 @@ const cupRead=(id,e)=>{if(!e||!Array.isArray(e.s))return null;const st={};cupSt.
 var CU=null;let cupL=null,cupLt=0,cupBusy=false,cupPut='',cupPt=0,cupSay='',cupTab='i',cupR=null,cupMine=0;
 // 抽籤：開打前 90 分鐘依當時戰力鎖定位置，之後戰力照樣更新、位置不動。每個人鎖定前最後一筆的戰力就是籤位依據；
 // 鎖定後再存檔會把它帶在 d（戰力千分之一）；鎖定後才報名的 d 是負數（晚了幾秒），依序補空位，滿了就頂掉最弱的道友
-const CDR=54e5,cupD=c=>c.at>=17988984e5?c.at-CDR:0,cupRk=p=>Math.round(p/1e3),cupLa=(c,t)=>-Math.max(1,Math.round((t-cupD(c))/1e3));
+const CDR=54e5,cupD=c=>c.a0>=17988984e5?c.a0-CDR:0,cupRk=p=>Math.round(p/1e3),cupLa=(c,t)=>-Math.max(1,Math.round((t-cupD(c))/1e3));
 var CV=null;let cupDw=null,cupDb=0,cupG='0';
 function cupDraw(c,m,tb){const D=cupD(c),hu=[],late=[];Object.keys(m||{}).map(k=>cupRead(k,m[k])).filter(p=>p&&p.at<=c.at-CLK+5e3).forEach(p=>{const d=p.d!=null?p.d:p.at<=D?cupRk(p.pow):cupLa(c,p.at);if(d<0){p.lt=-d;late.push(p)}else{p.dp=d;hu.push(p)}});
   const cmp=(x,y)=>y.dp-x.dp||(x.id<y.id?-1:1),B=window.BOTS&&BOTS.n,liv=new Map((B?BOTS.pure(tb):[]).map(p=>[p.id,p]));hu.sort(cmp);hu.length=Math.min(128,hu.length);
@@ -851,7 +853,7 @@ const cupPl=(u,id)=>!u||!u.win?-1:u.win.id===id?0:u.out[id]==null?-1:7-u.out[id]
 async function cupGet(c){if(CU&&CU.id===c.id)return CU;if(!ACCT.raid||!cloudOK||cupBusy||!window.BOTS||!BOTS.n)return null;cupBusy=true;try{const m=await ACCT.raid.get(c.id);if(!m)return null;return CU=cupBuild(c,m)}catch(e){console.error(e);return null}finally{cupBusy=false}}
 async function cupList(c){if(now()-cupLt<2e4||!ACCT.raid||!cloudOK)return;cupLt=now();const m=await ACCT.raid.get(c.id);if(m){if(cupD(c)&&snow()<c.at&&window.BOTS&&BOTS.n)CV=cupDraw(c,m,Math.min(c.at,snow()));cupL=Object.keys(m).map(k=>cupRead(k,m[k])).filter(Boolean).sort((x,y)=>y.pow-x.pow);if(win&&win.title==='比武大會')soft()}}
 // 道友也會報名：開打前 22.4 小時到前 30 分鐘之間陸續報，時間由場次和編號決定，大家看到的一樣
-const cupBotAt=(c,i)=>c.at-(cupD(c)?CDR+3e5:18e5)-Math.pow(BOTS.rng(c.id+'sign'+i)(),.8)*(22.4*36e5-(cupD(c)?CDR+3e5:18e5)),cupBots=(c,t)=>BT_()?bots().filter(p=>cupBotAt(c,p.i)<=t):[];
+const cupBotAt=(c,i)=>c.a0-(cupD(c)?CDR+3e5:18e5)-Math.pow(BOTS.rng(c.id+'sign'+i)(),.8)*(22.4*36e5-(cupD(c)?CDR+3e5:18e5)),cupBots=(c,t)=>BT_()?bots().filter(p=>cupBotAt(c,p.i)<=t):[];
 let cupBn=null;function cupNews(c,t){if(t>c.at||!BT_())return;const l=cupBots(c,t);if(cupBn&&l.length>cupBn.size&&!R&&!eco&&dmOn&&!fightNow){const p=l.find(p=>!cupBn.has(p.id));if(p)toast(p.name+' 報名了比武大會，目前 '+(l.length+(cupL?cupL.length:0))+' 人')}cupBn=new Set(l.map(p=>p.id))}
 function cupSave(c,f){const t=snow();if(!S||S.cu!==c.id||t>c.at-CLK||!cloudOK||!uid||!ACCT.raid||gone||hold)return;const D=cupD(c),o=cupSnap();if(D&&t>=D){if(!cupDw||cupDw.k!==c.id+uid){cupOwn(c);return}o.d=cupDw.d}const j=JSON.stringify(o);if((j===cupPut&&t-cupPt<3e5)||(!f&&t-cupPt<2e4))return;cupPut=j;cupPt=t;ACCT.raid.put(c.id,{...o,at:Math.round(t)})}
 function cupTl(id){if(!CU)return'';const z=cupPl(CU,id);if(z<0)return'';return cupSh(CU.c,z===0?6:CU.out[id],snow())?C.CUPZ[z][2]:''}
