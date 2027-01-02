@@ -6,7 +6,7 @@ const Q=[['凡器','#8b8f98',1],['良器','#4f9f63',1.22],['靈器','#3a86d0',1.
   ['仙器','#5f6df0',6.2],['聖器','#e0559b',8],['帝器','#6fae1a',10.4],['道器','#7f93b8',13.5],['鴻蒙器','#ff5fd0',17.5],['混元器','#f5f0ff',22.5],
   ['太初器','#e8590c',29],['無極器','#0891d1',38],['造化器','#a31fe0',50],['永恆器','#d6004f',66],['歸一器','#a87800',87]];
 // 鴻蒙器以上只有飛升的人砍得到；QM 是凡間品質數，asc 是目前玩家的重天（0 為未飛升）。
-// NQ：太初器以上的基本機率與需要的重天，仙藤 20 級後每級再多 6%、每多一重天多 15%；setNew 是開放開關
+// NQ：太初器以上的基本機率與需要的重天，仙藤 20 級後每級再多 6%（鴻蒙器、混元器也一樣）、每多一重天多 15%；setNew 是開放開關
 const QM=12;let ascN=0;const setAsc=h=>{ascN=Math.max(0,Math.min(9,h|0))},NQ=[[.001,1],[.00022,1],[.00004,1],[.000012,2],[.000004,3]];let newQ=false;const setNew=v=>{newQ=!!v},qTop=()=>ascN?QM+2+(newQ?NQ.filter(x=>ascN>=x[1]).length:0):QM;
 const SEC=[['crit','暴擊','攻擊有機率造成高額傷害'],['combo','連擊','攻擊後有機率再攻擊一次'],['dodge','閃避','有機率完全避開攻擊'],['counter','反擊','被攻擊時有機率還手'],['heal','吸血','把造成的傷害一部分轉為血量'],['stun','擊暈','攻擊有機率讓對方停一回合']];
 const SK=SEC.map(s=>s[0]),KEYS=['hp','atk','def','spd'],KN={hp:'血量',atk:'攻擊',def:'防禦',spd:'敏捷'};
@@ -43,7 +43,7 @@ const itemP=(L,m)=>(8+L*2.2)*(1+L*.015)*m;
 const fromP=p=>({hp:p*4,atk:p*.6,def:p*.18,spd:p*.12});
 // 師徒贈寶：裝備強度、依品質等級估計的強度、把等級降到徒弟用得上
 const gv=it=>(it.hp/4+it.atk/.6+it.def/.18+it.spd/.12)/4,gq=(q,l)=>itemP(l,Q[q][2]),gmax=it=>{const m=fromP(itemP(it.l,Q[it.q][2])*1.4);KEYS.forEach(k=>it[k]=Math.min(it[k],Math.ceil(m[k])+1));return it},fitLv=(it,L)=>{const o={...it,x:{...it.x}};if(it.l>L){const f=itemP(L,1)/itemP(it.l,1);o.l=L;KEYS.forEach(k=>o[k]=Math.max(1,Math.round(it[k]*f)))}return o},MENTOR={fee:100,bot:3,botFee:3,max:3,out:3,up:3,days:3};
-function odds(v){const c=(v-1)*.3,w=Q.map((_,q)=>q>=QM||q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b)||1,hi=ascN&&v>=20?[.03+ascN*.01,.003+ascN*.0022,...NQ.map(n=>newQ&&ascN>=n[1]?n[0]*(1+(v-20)*.06)*(1+(ascN-1)*.15):0)]:[0,0],k=1-hi.reduce((a,b)=>a+b,0);return w.map((x,q)=>q>=QM?hi[q-QM]||0:x/s*k)}
+function odds(v){const vf=1+Math.max(0,Math.min(v,60)-20)*.06,c=(v-1)*.3,w=Q.map((_,q)=>q>=QM||q>1+v*.45?0:Math.exp(-((q-c)**2)/1.25)),s=w.reduce((a,b)=>a+b)||1,hi=ascN&&v>=20?[(.03+ascN*.01)*vf,(.003+ascN*.0022)*vf,...NQ.map(n=>newQ&&ascN>=n[1]?n[0]*vf*(1+(ascN-1)*.15):0)]:[0,0],k=1-hi.reduce((a,b)=>a+b,0);return w.map((x,q)=>q>=QM?hi[q-QM]||0:x/s*k)}
 function roll(L,v,r=Math.random){
   let x=r(),q=0;const o=odds(v);while(q<Q.length-1&&(x-=o[q])>0)q++;while(q>0&&!o[q])q--;
   const s=Math.floor(r()*12),l=Math.max(1,L+Math.floor(rnd(-2,3,r))),p=itemP(l,Q[q][2])*rnd(.86,1.14,r),st=fromP(p),it={s,q,l,x:{}};
