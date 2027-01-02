@@ -77,7 +77,7 @@ input,select{width:100%;min-height:44px;border:2px solid #c6a56f;border-radius:9
 /* 道途 */
 #wyb{position:absolute;right:70px;top:250px;width:48px;height:48px;border-radius:14px;border:2px solid #ffe7a3;box-shadow:0 2px 8px #0008;color:#fff;background:radial-gradient(circle at 40% 30%,#c8d8e8,#4a5f78 62%,#1c2836);text-shadow:0 0 4px #000,0 1px 2px #000}#wyb b{display:block;font-size:20px;line-height:22px}#wyb span{display:block;font-size:10.5px;line-height:12px;font-weight:700;white-space:nowrap}#wyb.w1{background:radial-gradient(circle at 40% 30%,#fff3c8,#4aa8d8 60%,#1a4a78)}#wyb.w2{background:radial-gradient(circle at 40% 30%,#ff8a5a,#a01020 55%,#1c060c)}#wyb.w3{background:radial-gradient(circle at 40% 30%,#8ff0dc,#8a4ad8 58%,#2a1250)}#wyb.dot::after{top:-5px;right:-4px}
 .tt.wy1{background:linear-gradient(120deg,#2f86c0,#8fdcff)!important;border:1px solid #fff2b8}.tt.wy2{background:linear-gradient(120deg,#1a060a,#b0182c)!important;border:1px solid #ff7a5a}.tt.wy3{background:linear-gradient(120deg,#5a2aa8,#d06ac8)!important;border:1px solid #8ff0dc}
-.wyc{border:2px solid;border-radius:14px;padding:10px 12px;margin:12px 0;background:#fffaf0aa}.wyc.w1{border-color:#7cc4e8}.wyc.w2{border-color:#b0182c}.wyc.w3{border-color:#9a5ad8}.big.wyb img{height:100%;transform:scale(1.12)}.big.wyb.w1{background:radial-gradient(circle at 50% 45%,#fff6d0,#8fd0f0 55%,#3a78b8)}.big.wyb.w2{background:radial-gradient(circle at 50% 60%,#ff6a3a,#7a1020 50%,#14040a)}.big.wyb.w3{background:radial-gradient(circle at 50% 55%,#a8f8e0,#8a50d0 55%,#200c48)}
+.wyc{border:2px solid;border-radius:14px;padding:10px 12px;margin:12px 0;background:#fffaf0aa}.wyc.w1{border-color:#7cc4e8}.wyc.w2{border-color:#b0182c}.wyc.w3{border-color:#9a5ad8}.big.wyb{position:relative;overflow:hidden}.big.wyb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.1)}.big.wyb.w1{background:radial-gradient(circle at 50% 45%,#fff6d0,#8fd0f0 55%,#3a78b8)}.big.wyb.w2{background:radial-gradient(circle at 50% 60%,#ff6a3a,#7a1020 50%,#14040a)}.big.wyb.w3{background:radial-gradient(circle at 50% 55%,#a8f8e0,#8a50d0 55%,#200c48)}
 .wyo{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;overflow:hidden;animation:wyi .35s ease both;text-align:center}.wyo.w1{background:radial-gradient(circle at 50% 42%,#fffbe6,#9fdcf8 45%,#2a62a8)}.wyo.w2{background:radial-gradient(circle at 50% 46%,#ff7a3a,#8a0f1e 42%,#0c0206)}.wyo.w3{background:radial-gradient(circle at 50% 44%,#b8ffe8,#8a48d8 46%,#170636)}.wyo.out{opacity:0;transition:opacity .45s}@keyframes wyi{from{opacity:0}}
 .wyo .ry{position:absolute;left:50%;top:42%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffffff38 0 5deg,transparent 5deg 15deg);animation:wyr 16s linear infinite}.wyo.w2 .ry{background:repeating-conic-gradient(#ff3a1a40 0 4deg,transparent 4deg 13deg);animation-direction:reverse}@keyframes wyr{to{transform:rotate(360deg)}}
 .wyo .rg{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px;border-radius:50%;border:3px solid #fff8;box-shadow:0 0 40px #fff8,inset 0 0 40px #fff6;animation:wyg 1.5s ease-out infinite}@keyframes wyg{from{transform:scale(.2);opacity:1}to{transform:scale(2);opacity:0}}
@@ -142,14 +142,14 @@ function fit(){var e=document.activeElement;if(e&&/INPUT|TEXTAREA/.test(e.tagNam
 function go(){clearTimeout(t);t=setTimeout(fit,120)}fit();addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('pageshow',go);if(vv)vv.addEventListener('resize',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);document.addEventListener('focusout',function(){setTimeout(fit,300)})})();
 </script>
 <script src="three.min.js"></script>
-<script src="post.js?v=58"></script>
+<script src="post.js?v=59"></script>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
-<script src="config.js?v=58"></script>
-<script src="net.js?v=58"></script>
-<script src="core.js?v=58"></script>
-<script src="models.js?v=58"></script>
-<script src="sfx.js?v=58"></script><script src="scene.js?v=58"></script>
-<script src="bots.js?v=58"></script><script src="botchat.js?v=58"></script><script src="game.js?v=58"></script>
+<script src="config.js?v=59"></script>
+<script src="net.js?v=59"></script>
+<script src="core.js?v=59"></script>
+<script src="models.js?v=59"></script>
+<script src="sfx.js?v=59"></script><script src="scene.js?v=59"></script>
+<script src="bots.js?v=59"></script><script src="botchat.js?v=59"></script><script src="game.js?v=59"></script>
 </body></html>
