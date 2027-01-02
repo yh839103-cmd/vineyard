@@ -428,6 +428,9 @@ const sAxe=i=>()=>{const c=SWP[i],sh=axSh[c.t],hi=i<3||i>9,bl=M(c.b,{metalness:c
   if(i===11)q.add([0,1,2,3].map(k=>m(tube('tbz'+k,[[.12,.62-k*.14,.11],[.32,.7-k*.2,.14],[.42,.54-k*.16,.11],[.74,.62-k*.26,.13]],.013,4),g)),m(O(.2,.025),gold,[0,.43,0]),m(S(.16),glow('#9a6aff',2),[0,.43,0]));
   if(i===12)q.add([0,1,2,3,4].map(k=>m(feaG(),k%2?gold:g,[-.02,.36-k*.05,.02],[0,0,1.1+k*.28],[.9,.62-k*.06,1])),m(S(.12),bl,[0,.86,0]),m(K(.04,.18,8),gold,[0,.86,.14],[1.57,0,0]),[-1,0,1].map(k=>m(K(.03,.26,6),g,[k*.05,1.04,-.04],[-.4,0,-k*.4])));
   return q};
+// 靈脈晶簇：天、地、人三階
+const crys=(c,g,n)=>()=>{const b=M(c,{roughness:.12,metalness:.25,emissive:g,emissiveIntensity:.5,envMapIntensity:1.8}),o=()=>G('vnoc',()=>new T.OctahedronGeometry(.2)),q=grp(m(S(.5),M('#4a5468',{roughness:.9}),[0,-.62,0],[0,0,0],[1.15,.42,1.15]),m(o(),b,[0,.12,0],[0,.4,0],[1.1,3.4,1.1]));for(let i=0;i<n;i++){const a=i/n*6.283+.4,t=.55+(i%3)*.16;q.add(m(o(),i%2?b:glow(g,1.2),[Math.sin(a)*.36,-.34+t*.28,Math.cos(a)*.3],[Math.cos(a)*.42,a,-Math.sin(a)*.42],[.62,1.9*t,.62]))}if(n>6)q.add(m(O(.62,.022),gold,[0,-.1,0],[1.3,.2,0]),m(O(.5,.018),gold,[0,.35,0],[1.7,-.3,0]));return q};
+MODELS.vn5=crys('#ffd86a','#ff9a1a',8);MODELS.vn3=crys('#b98aff','#7a3aff',6);MODELS.vn1=crys('#8fe8ff','#1fa8e0',4);
 for(let i=1;i<13;i++){{const f=sAxe(i);items['sw'+i]=i>9?()=>at(f(),[0,-.04,0],0,.72):f;MODELS['sw'+i]=()=>at(f(),[-.14,-.1,0],[0,0,-.6],1.05)}MODELS['sm'+i]=()=>smount(i,1)}
 // ---- 坐騎外觀：y=0 是角色腳底 ----
 const SMY=[0,.52,.62,.78,.58,.74,.26,.42,.2,.22,.6,.86,.72];
